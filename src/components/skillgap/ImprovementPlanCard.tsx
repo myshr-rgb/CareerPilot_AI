@@ -6,6 +6,7 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Chip } from '../ui/Chip';
 import { aiService, type ImprovementPlan, type AISource } from '../../services/ai/aiService';
+import { useApp } from '../../hooks/useApp';
 import { useToast } from '../../hooks/useToast';
 import type { SkillGap } from '../../types';
 import { Sparkles, ArrowRight, Calendar, Zap } from 'lucide-react';
@@ -24,6 +25,7 @@ export function ImprovementPlanCard({
   hoursPerDay,
   weeks,
 }: ImprovementPlanCardProps) {
+  const { unlockBadge, state } = useApp();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState<ImprovementPlan | null>(null);
@@ -38,6 +40,10 @@ export function ImprovementPlanCard({
         hoursPerDay,
         weeks,
       });
+      if (!state.settings.unlockedBadges['ai-plan']) {
+        unlockBadge('ai-plan');
+        showToast('Badge unlocked: Strategist', 'success');
+      }
       setPlan(res.data);
       setSource(res.source);
       showToast('AI Improvement Plan generated successfully!', 'success');

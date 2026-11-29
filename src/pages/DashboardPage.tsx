@@ -39,7 +39,7 @@ export function DashboardPage() {
   const careerProjects = goalCareer
     ? PROJECTS.filter(p => p.careerIds.includes(goalCareer.id))
     : PROJECTS;
-  const completedProjectsCount = state.projects.filter(p => p.status === 'completed').length;
+  const completedProjectsCount = state.projects.filter(p => p.status === 'completed' && careerProjects.some(project => project.id === p.projectId)).length;
 
   // 5. Highest priority gap
   const sortedGaps = [...gaps].sort((a, b) => b.gap - a.gap);

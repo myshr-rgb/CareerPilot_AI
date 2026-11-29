@@ -13,6 +13,11 @@ export class FallbackProvider implements AIProvider {
     const target = context.careerTitle || 'your target career';
     const topGap = context.topGaps[0];
 
+    if (/mock interview/.test(lower)) {
+      return 'Let’s practice for the ' + target + ' role. Tell me about a project where you used ' +
+        (topGap?.skill ?? 'a core technical skill') + '. What problem did you solve, and how did you check your result?';
+    }
+
     // Intent: Next task / today
     if (/next|today|task|start|sprint/.test(lower)) {
       if (context.nextTask) {

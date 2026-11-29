@@ -3,6 +3,14 @@
 // All localStorage access goes through here.
 // ============================================================
 
+let invalidRead = false;
+
+export function takeInvalidRead(): boolean {
+  const result = invalidRead;
+  invalidRead = false;
+  return result;
+}
+
 /** Type guard callable */
 type Guard<T> = (v: unknown) => v is T;
 
@@ -12,11 +20,12 @@ export function readKey<T>(key: string, guard: Guard<T>): T | null {
     const raw = localStorage.getItem(key);
     if (raw === null) return null;
     const parsed: unknown = JSON.parse(raw);
+    if (parsed === null) return null;
     if (guard(parsed)) return parsed;
-    console.error(`[storage] Type guard failed for key "${key}"`);
+    invalidRead = true;
     return null;
-  } catch (err) {
-    console.error(`[storage] Read error for key "${key}"`, err);
+  } catch {
+    invalidRead = true;
     return null;
   }
 }

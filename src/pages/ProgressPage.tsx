@@ -10,12 +10,21 @@ import { useApp } from '../hooks/useApp';
 import { computeWeeklyHours, computeStreak } from '../utils/activityUtils';
 import { Award, Flame, Clock, CheckCircle } from 'lucide-react';
 
+import { WeeklyActivityChart } from '../components/dashboard/WeeklyActivityChart';
+import { computeWeeklyChart } from '../utils/activityUtils';
+import { selfLevelToScore } from '../utils/skillEngine';
+import { CAREERS } from '../data/careers';
+import { SKILL_MAP } from '../data/skills';
+import { QUESTION_MAP } from '../data/questions';
+import { Link } from 'react-router-dom';
+
 export function ProgressPage() {
-  const { state } = useApp();
+  const { state, skillLevels, goalCareer } = useApp();
   const unlocked = state.settings.unlockedBadges;
   const streak = computeStreak(state.activity);
   const weeklyHours = computeWeeklyHours(state.activity);
 
+  const completedTasks = state.roadmap?.phases.flatMap(p => p.tasks).filter(t => t.done) ?? [];
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -45,7 +54,15 @@ export function ProgressPage() {
         />
       </div>
 
-      {/* Badges Gallery */}
+      <WeeklyActivityChart data={computeWeeklyChart(state.activity)} totalHours={weeklyHours} targetHours={state.profile.hoursPerDay * 7} />
+      <Card className="space-y-3"><h2 className="font-serif text-xl">Cumulative task completion</h2><p>{completedTasks.length} tasks completed</p>
+        {state.roadmap?.phases.map((phase,i,phases) => <p key={phase.id}>{phase.title} · {phases.slice(0,i+1).flatMap(p => p.tasks).filter(t => t.done).length} cumulative</p>)}</Card>
+      <Card className="space-y-3"><h2 className="font-serif text-xl">Skill levels</h2><p>Self-rated baseline → current level</p>
+        {goalCareer?.requiredSkills.map(({skillId}) => <p key={skillId}>{SKILL_MAP[skillId]?.name} · {selfLevelToScore(state.profile.selfSkills[skillId])}% → {skillLevels[skillId]}%</p>)}</Card>
+      <Card className="space-y-3"><h2 className="font-serif text-xl">Assessment history</h2>
+        {!state.attempts.length ? <p>No assessments yet. <Link className="underline" to="/assessment">Take an assessment</Link></p> :
+        <table className="w-full text-left text-sm"><thead><tr><th>Career</th><th>Date</th><th>Score</th></tr></thead><tbody>{state.attempts.map(a => <tr key={a.id}>
+          <td>{CAREERS.find(c => c.id === a.careerId)?.title}</td><td>{new Date(a.takenAt).toLocaleDateString()}</td><td>{a.questionIds.filter(id => a.answers[id] === QUESTION_MAP[id]?.correctIndex).length}/{a.questionIds.length}</td></tr>)}</tbody></table>}</Card>
       <Card className="flex flex-col gap-5">
         <div className="flex items-center justify-between pb-3 border-b border-border/12">
           <h2 className="font-serif font-semibold text-lg text-text">Achievement Badges</h2>

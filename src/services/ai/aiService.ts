@@ -32,6 +32,16 @@ class AIServiceImpl implements AIService {
     }
   }
 
+  private listeners = new Set<() => void>();
+  public subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  };
+  private report(source: AISource): void {
+    this.lastSource = source;
+    this.listeners.forEach(listener => listener());
+  }
+
   public status(): { configured: boolean; lastSource: AISource | null } {
     return {
       configured: this.isConfigured,
@@ -39,51 +49,44 @@ class AIServiceImpl implements AIService {
     };
   }
 
-  public async getMentorReply(req: MentorRequest): Promise<AIResult<string>> {
-    if (this.llmProvider) {
+  public async getMentorReply(req: MentorRequest, shareQuestion = false): Promise<AIResult<string>> {
+    if (shareQuestion && this.llmProvider) {
       try {
-        const text = await this.timeout(this.llmProvider.mentor(req), 8000);
+        const text = await this.llmProvider.mentor({ message: req.message });
         if (text && text.trim().length > 0) {
-          this.lastSource = 'llm';
+          this.report('llm');
           return { ok: true, data: text, source: 'llm' };
         }
-      } catch (err) {
-        console.error('[aiService] LLM mentor call failed, falling back:', err);
+      } catch {
+        // Continue with the local provider.
       }
     }
 
     // Deterministic fallback with UX consistency delay (500ms)
     await this.delay(500);
     const data = await this.fallbackProvider.mentor(req);
-    this.lastSource = 'fallback';
+    this.report('fallback');
     return { ok: true, data, source: 'fallback' };
   }
 
   public async generateImprovementPlan(req: GapPlanRequest): Promise<AIResult<ImprovementPlan>> {
     if (this.llmProvider) {
       try {
-        const plan = await this.timeout(this.llmProvider.plan(req), 8000);
+        const plan = await this.llmProvider.plan(req);
         if (plan && Array.isArray(plan.priorities) && plan.priorities.length > 0) {
-          this.lastSource = 'llm';
+          this.report('llm');
           return { ok: true, data: plan, source: 'llm' };
         }
-      } catch (err) {
-        console.error('[aiService] LLM plan call failed, falling back:', err);
+      } catch {
+        // Continue with the local provider.
       }
     }
 
     // Fallback with UX consistency delay (600ms)
     await this.delay(600);
     const data = await this.fallbackProvider.plan(req);
-    this.lastSource = 'fallback';
+    this.report('fallback');
     return { ok: true, data, source: 'fallback' };
-  }
-
-  private timeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-    return Promise.race([
-      promise,
-      new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`Timeout after ${ms}ms`)), ms)),
-    ]);
   }
 
   private delay(ms: number): Promise<void> {

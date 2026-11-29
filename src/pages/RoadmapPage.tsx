@@ -1,104 +1,41 @@
-// ============================================================
-// CareerPilot AI — RoadmapPage (Phase 1 Shell)
-// ============================================================
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
-import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import { Chip } from '../components/ui/Chip';
-import { ProgressBar } from '../components/ui/ProgressBar';
+import { Button, Card, Chip, ConfirmDialog, ProgressBar } from '../components/ui';
+import { MentorChat } from '../components/mentor/MentorChat';
+import { RecentBadges } from '../components/dashboard/RecentBadges';
 import { useApp } from '../hooks/useApp';
-import { deriveRoadmapProgress } from '../utils/roadmapEngine';
-import { Route, CheckCircle2, Circle, RotateCcw } from 'lucide-react';
+import { useToast } from '../hooks/useToast';
+import { PROJECT_MAP } from '../data/projects';
+import { deriveRoadmapProgress, projectedCompletion } from '../utils/roadmapEngine';
 
 export function RoadmapPage() {
-  const { state, goalCareer, toggleTask, generateRoadmap } = useApp();
-  const roadmap = state.roadmap;
-
-  const progress = roadmap ? deriveRoadmapProgress(roadmap) : null;
-
-  return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        title="AI Learning Roadmap"
-        description={`Your personalized step-by-step master plan for ${goalCareer?.title || 'your target career'}. Tasks adjust dynamically as you complete milestones.`}
-        actions={
-          <Button variant="secondary" size="sm" icon={<RotateCcw size={14} />} onClick={() => generateRoadmap()}>
-            Regenerate Plan
-          </Button>
-        }
-      />
-
-      {/* Roadmap Progress KPI Row */}
-      {progress && (
-        <Card className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-accent text-accent-fg flex items-center justify-center shrink-0">
-              <Route size={24} className="text-positive-text" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="font-serif text-lg font-semibold text-text">Overall Roadmap Completion</h2>
-              <p className="text-xs text-text-muted">
-                {progress.doneTasks} of {progress.totalTasks} learning tasks completed ({progress.milestonesDone} phases mastered)
-              </p>
-            </div>
-          </div>
-          <div className="w-full md:w-64">
-            <ProgressBar value={progress.pct} showLabel />
-          </div>
-        </Card>
-      )}
-
-      {/* Phases List */}
-      <div className="flex flex-col gap-6">
-        {roadmap?.phases.map((phase, pIdx) => {
-          const status = progress?.phaseStatuses[pIdx] || 'upcoming';
-
-          return (
-            <Card key={phase.id} className="flex flex-col gap-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-3">
-                    <span className="font-serif font-bold text-lg text-text">
-                      Phase {pIdx + 1}: {phase.title}
-                    </span>
-                    <Chip variant={status === 'mastered' ? 'positive' : status === 'active' ? 'accent' : 'neutral'}>
-                      {status}
-                    </Chip>
-                  </div>
-                  <p className="text-xs text-text-muted leading-relaxed">
-                    Weeks {phase.weekStart}–{phase.weekEnd} • {phase.summary}
-                  </p>
-                </div>
-              </div>
-
-              {/* Tasks Checklist */}
-              <div className="flex flex-col gap-2 pt-2 border-t border-border/12">
-                {phase.tasks.map(task => (
-                  <div
-                    key={task.id}
-                    onClick={() => toggleTask(phase.id, task.id)}
-                    className="flex items-center justify-between p-3 rounded-lg bg-surface-2 hover:bg-surface-3 border border-border/12 cursor-pointer transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      {task.done ? (
-                        <CheckCircle2 size={18} className="text-positive shrink-0" aria-hidden="true" />
-                      ) : (
-                        <Circle size={18} className="text-text-faint shrink-0" aria-hidden="true" />
-                      )}
-                      <span className={`text-sm ${task.done ? 'line-through text-text-faint' : 'text-text font-medium'}`}>
-                        {task.title}
-                      </span>
-                    </div>
-                    <span className="text-xs text-text-muted tabular-nums shrink-0 ml-2">
-                      {task.estMinutes} min
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          );
-        })}
-      </div>
-    </div>
-  );
+  const { state, goalCareer, gaps, toggleTask, generateRoadmap } = useApp();
+  const { showToast } = useToast();
+  const [confirm, setConfirm] = useState(false);
+  const { roadmap, profile } = state;
+  if (!roadmap) return <Card><h1>Learning roadmap</h1><p>Choose a career to build your plan.</p><Link to="/careers">Explore careers</Link></Card>;
+  const progress = deriveRoadmapProgress(roadmap);
+  return <div className="space-y-6">
+    <PageHeader title="AI Learning Roadmap" description={goalCareer?.title} actions={<Button variant="secondary" onClick={() => setConfirm(true)}>Regenerate plan</Button>} />
+    <Card className="space-y-3"><h2>Roadmap completion</h2><ProgressBar value={progress.pct} showLabel />
+      <p>{progress.doneTasks} / {progress.totalTasks} tasks · {progress.milestonesDone} / {roadmap.phases.length} milestones</p>
+      <p>Projected completion · {projectedCompletion(roadmap, profile.startDate, profile.weeks, profile.hoursPerDay).toLocaleDateString()}</p>
+    </Card>
+    <div className="grid gap-6 xl:grid-cols-[3fr_2fr]"><section className="space-y-4">{roadmap.phases.map((phase, i) =>
+      <Card key={phase.id}><details open={progress.phaseStatuses[i] === 'active'}>
+        <summary className="cursor-pointer py-2 font-serif text-xl">{phase.title} <Chip>{progress.phaseStatuses[i]}</Chip></summary>
+        <p className="my-3 text-sm text-text-muted">Weeks {phase.weekStart}–{phase.weekEnd} · {phase.summary}</p>
+        {phase.tasks.map(task => <div key={task.id} id={task.id} className="py-3 border-t border-border/12">
+          <label className="flex items-center gap-3"><input type="checkbox" checked={task.done} onChange={() => {
+            toggleTask(phase.id, task.id);
+            if (!task.done && phase.tasks.every(t => t.done || t.id === task.id)) showToast(phase.title + ' milestone complete', 'success');
+          }} />{task.title}</label>
+          <div className="ml-6 text-sm text-text-muted">{task.estMinutes} min · <a className="underline" href={task.resourceUrl === 'https://github.com' && phase.capstoneProjectId ? '/projects?project=' + phase.capstoneProjectId : task.resourceUrl}>{task.resourceTitle}</a></div>
+        </div>)}
+      </details>{phase.capstoneProjectId && <Link className="underline" to={'/projects?project=' + phase.capstoneProjectId}>Capstone · {PROJECT_MAP[phase.capstoneProjectId]?.title}</Link>}</Card>)}</section>
+      <aside className="space-y-4 min-w-0"><MentorChat compact /><Card><h2>Skill benchmarks</h2>{gaps.map(g => <div key={g.skillId} className="mt-3">{g.skillId} · {g.current} / {g.target}<ProgressBar value={g.current} /></div>)}</Card>
+      <RecentBadges unlockedBadges={state.settings.unlockedBadges} /></aside></div>
+    <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} title="Regenerate roadmap?" description="This replaces your task checklist and its progress." onConfirm={() => { generateRoadmap(); showToast('Roadmap regenerated', 'success'); }} />
+  </div>;
 }

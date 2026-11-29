@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { MobileDrawer } from './MobileDrawer';
-import { ToastContainer } from '../ui/Toast';
 import { Skeleton } from '../ui/Skeleton';
 import { useApp } from '../../hooks/useApp';
 
@@ -39,8 +38,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col antialiased">
-      {/* Toast Notification Mount */}
-      <ToastContainer />
+
 
       {/* Mobile Drawer */}
       <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />

@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+import { aiService } from '../../services/ai/aiService';
 // ============================================================
 // CareerPilot AI — Sidebar component
 // ============================================================
@@ -38,9 +40,7 @@ const NAV_ITEMS = [
 
 export function Sidebar({ onNavClick, className }: SidebarProps) {
   // Check AI provider status from env
-  const aiProvider = import.meta.env.VITE_AI_PROVIDER;
-  const hasKey = Boolean(import.meta.env.VITE_AI_API_KEY);
-  const isLive = Boolean(aiProvider && aiProvider !== 'none' && hasKey);
+  const isLive = useSyncExternalStore(aiService.subscribe, () => aiService.status().lastSource === 'llm');
 
   return (
     <aside
@@ -127,7 +127,7 @@ export function Sidebar({ onNavClick, className }: SidebarProps) {
             </span>
             <span className="text-[10px] text-text-faint truncate flex items-center gap-1">
               <Zap size={10} aria-hidden="true" />
-              {isLive ? 'Connected to LLM' : 'Zero-latency deterministic'}
+              {isLive ? 'Connected to LLM' : 'Local guidance'}
             </span>
           </div>
         </div>

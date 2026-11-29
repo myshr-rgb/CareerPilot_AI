@@ -54,15 +54,15 @@
 - [x] Skill Assessment (question bank, quiz, results, persistence)
 - [x] Skill Gap (engine, radar, list, AI plan + fallback)
 
-**Phase 3 — Roadmap, Mentor, secondary**
-- [ ] Roadmap engine + page (checkboxes → live progress)
-- [ ] `aiService` (LLM provider + fallback) + Mentor page + compact chat
-- [ ] Onboarding
-- [ ] Project Hub
-- [ ] My Progress
-- [ ] Career Preparation
-- [ ] My Profile (edit, reset, theme)
-- [ ] Toasts wired to all P0 events
+**Phase 3 — Roadmap, Mentor, secondary (COMPLETE — smoke test passed)**
+- [x] Roadmap engine + page (checkboxes → live progress)
+- [x] `aiService` (LLM provider + fallback) + Mentor page + compact chat
+- [x] Onboarding
+- [x] Project Hub
+- [x] My Progress
+- [x] Career Preparation
+- [x] My Profile (edit, reset, theme)
+- [x] Toasts wired to all P0 events
 
 **Phase 4 — Final QA & submission**
 - [ ] Full smoke test (PHASES.md §Phase 4) passes, no console errors
@@ -76,6 +76,7 @@
 - Sidebar collapse deferred per Phase 1 cut line (using clean responsive mobile drawer + fixed desktop layout).
 
 ### 7. Change log
+- 2026-11-29 · Phase 3 complete. Verified three roadmap toggles, persisted completion and weekly hours, mentor suggestions and clear, Alex reset, and fresh onboarding via the six-question interest quiz in headless Edge. Checked secondary routes, project milestones, profile regeneration, theme persistence, corrupt JSON recovery, and overflow at 375/768/1280 px. Build, standalone TypeScript, and lint passed. A separate bad-key build used intercepted HTTP 401 and stalled requests to verify fallback and the 8-second deadline. Personalized mentor guidance stays local. With a provider configured, users may explicitly send only their composed question to the named provider.
 - 2026-11-29 · Phase 2 verification passed in Chromium against the production bundle. Fixed Explorer search and goal navigation, short question pools, assessment expiry and draft validation, career-specific gap previews, and improvement-plan validation. Verified quiz refresh, single expiry submission, per-skill results, Dashboard readiness updates, and fallback plan generation. Build and standalone TypeScript checks passed.
 - 2026-11-29 13:00 · Phase 1 Complete: Scaffolded Vite+TS+Tailwind, design tokens, safe storage, seed builder, pure engines, AppContext, full UI kit, layout shell, 12 routed pages, 404 page, build passed with zero errors · src/*, package.json, tsconfig.json
 - 2026-11-29 13:30 · Phase 2 Complete: Built aiService boundary (LLM + fallback), wired Dashboard (derived KPIs, Recharts weekly activity chart, proficiency list), Career Explorer (search, filter, sort, match engine, quiz modal), Skill Assessment (quiz loop, keyboard support, question matrix, draft persistence, timer, Recharts results), and Skill Gap (radar chart, severity list, AI improvement plan) · src/components/{dashboard,careers,assessment,skillgap}/*, src/pages/*, src/services/ai/*

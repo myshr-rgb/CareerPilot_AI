@@ -44,7 +44,7 @@ export const PROJECTS: Project[] = [
 
   // Data Scientist
   {
-    id: 'proj-05', careerIds: ['data-scientist', 'data-analyst'],
+    id: 'proj-05', careerIds: ['ai-ml-engineer', 'data-scientist', 'data-analyst'],
     title: 'House Price Prediction',
     summary: 'End-to-end regression project on the Kaggle House Prices dataset — EDA, feature engineering, XGBoost, SHAP explanations.',
     tags: ['Regression', 'XGBoost', 'SHAP', 'EDA'],
@@ -106,7 +106,7 @@ export const PROJECTS: Project[] = [
 
   // DevOps
   {
-    id: 'proj-11', careerIds: ['devops-engineer'],
+    id: 'proj-11', careerIds: ['devops-engineer', 'cloud-engineer'],
     title: 'CI/CD Pipeline with GitHub Actions',
     summary: 'Set up a full CI/CD pipeline for a containerised app: lint, test, build Docker image, push to registry, deploy to Kubernetes.',
     tags: ['CI/CD', 'Docker', 'Kubernetes', 'GitHub Actions'],
@@ -118,12 +118,17 @@ export const PROJECTS: Project[] = [
   // Cybersecurity
   {
     id: 'proj-12', careerIds: ['cybersecurity-analyst'],
-    title: 'Vulnerable App Penetration Test',
-    summary: 'Set up DVWA (Damn Vulnerable Web App) locally, perform a structured pen test: reconnaissance, exploitation, report.',
-    tags: ['Pen Testing', 'OWASP', 'Burp Suite', 'Report'],
-    difficulty: 'Intermediate', estHours: 20,
-    skillIds: ['security', 'linux-networking', 'python'],
-    milestones: ['Lab environment configured', 'Recon complete', 'SQL injection exploited', 'XSS demonstrated', 'Full pen-test report'],
+    title: 'Application Security Review',
+    summary: 'Review an application’s access controls and document a prioritized remediation plan.',
+    tags: ['Access control', 'Review'], difficulty: 'Intermediate', estHours: 20,
+    skillIds: ['security', 'linux-networking'],
+    milestones: ['Assets inventoried', 'Access controls reviewed', 'Remediation report written'],
+  },
+  {
+    id: 'proj-14', careerIds: ['cybersecurity-analyst'], title: 'Security Log Dashboard',
+    summary: 'Summarize authentication events in a sample log and document trends for defenders.',
+    tags: ['Monitoring', 'Python'], difficulty: 'Beginner', estHours: 10, skillIds: ['security','python'],
+    milestones: ['Sample logs organized', 'Dashboard created', 'Findings documented'],
   },
 
   // UX Designer

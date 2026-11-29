@@ -2,20 +2,22 @@
 // CareerPilot AI — App Context (global state + actions)
 // ============================================================
 import {
-  createContext, useContext, useEffect, useMemo, useReducer, type ReactNode,
+  createContext, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode,
 } from 'react';
 import type {
   AppState, UserProfile, CareerId, AssessmentDraft, AssessmentAttempt,
   ChatMessage, ActivityEntry, SkillGap,
 } from '../types';
-import { readKey, writeKey, isObject, isArray, isBoolean, isString } from '../utils/storage';
+import { readKey, writeKey, takeInvalidRead, isObject, isArray, isBoolean, isString } from '../utils/storage';
 import { STORAGE_KEYS, MAX_CHAT_MESSAGES, MAX_ATTEMPTS, MAX_ACTIVITY_DAYS } from '../data/constants';
-import { seedIfNeeded, resetToSeed as resetSeed, clearAll as clearStorage } from '../data/seed';
+import { seedIfNeeded, buildSeed } from '../data/seed';
 import { QUESTION_MAP } from '../data/questions';
 import { CAREERS } from '../data/careers';
 import { generateRoadmap } from '../utils/roadmapEngine';
 import { computeSkillLevels, computeGaps } from '../utils/skillEngine';
 import { generateId, todayStr } from '../utils/format';
+import { useToast } from '../hooks/useToast';
+import { BADGES } from '../data/badges';
 import { evaluateBadges } from '../utils/badgeEngine';
 
 // ---- Default State ----
@@ -65,7 +67,8 @@ type Action =
   | { type: 'START_PROJECT'; projectId: string }
   | { type: 'TOGGLE_MILESTONE'; projectId: string; milestoneIndex: number }
   | { type: 'COMPLETE_PROJECT'; projectId: string; repoUrl?: string }
-  | { type: 'APPEND_CHAT'; message: ChatMessage }
+  | { type: 'APPEND_CHAT'; message: ChatMessage; replyTo?: string }
+  | { type: 'TOGGLE_THEME' }
   | { type: 'CLEAR_CHAT' }
   | { type: 'LOG_ACTIVITY'; entry: ActivityEntry }
   | { type: 'TOGGLE_CHECKLIST'; key: string }
@@ -160,6 +163,7 @@ function reducer(state: AppState, action: Action): AppState {
         };
         activity = [...state.activity, entry].slice(-MAX_ACTIVITY_DAYS);
       }
+      if (task?.done) activity = activity.filter(entry => entry.type !== 'task' || entry.refId !== task.id);
       return { ...state, roadmap, activity };
     }
 
@@ -213,9 +217,13 @@ function reducer(state: AppState, action: Action): AppState {
     }
 
     case 'APPEND_CHAT': {
+      if (action.replyTo && !state.chat.some(m => m.id === action.replyTo)) return state;
       const chat = [...state.chat, action.message].slice(-MAX_CHAT_MESSAGES);
       return { ...state, chat };
     }
+
+    case 'TOGGLE_THEME':
+      return { ...state, settings: { ...state.settings, theme: state.settings.theme === 'dark' ? 'light' : 'dark' } };
 
     case 'CLEAR_CHAT':
       return { ...state, chat: [] };
@@ -243,12 +251,10 @@ function reducer(state: AppState, action: Action): AppState {
     }
 
     case 'RESET_TO_SEED':
-      resetSeed();
-      return { ...INITIAL_STATE, hydrated: false };
+      return { ...INITIAL_STATE, ...buildSeed(new Date()), hydrated: true };
 
     case 'CLEAR_ALL':
-      clearStorage();
-      return { ...INITIAL_STATE, hydrated: false };
+      return { ...INITIAL_STATE, hydrated: true };
 
     default:
       return state;
@@ -265,7 +271,9 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 // ---- Type guards for hydration ----
 function isProfile(v: unknown): v is UserProfile {
-  return isObject(v) && isString(v['name']) && isBoolean(v['onboarded']);
+  return isObject(v) && isString(v.name) && isBoolean(v.onboarded) && Array.isArray(v.interests)
+    && isObject(v.selfSkills) && isString(v.startDate) && Number.isFinite(Date.parse(v.startDate))
+    && typeof v.hoursPerDay === 'number' && typeof v.weeks === 'number';
 }
 
 function isAttemptArray(v: unknown): v is AssessmentAttempt[] {
@@ -285,11 +293,11 @@ function isActivityArray(v: unknown): v is ActivityEntry[] {
 }
 
 function isSettings(v: unknown): v is AppState['settings'] {
-  return isObject(v);
+  return isObject(v) && isObject(v.unlockedBadges) && isObject(v.prepChecklist) && (v.theme === 'dark' || v.theme === 'light');
 }
 
 function isRoadmapOrNull(v: unknown): v is import('../types').Roadmap | null {
-  return v === null || isObject(v);
+  return v === null || (isObject(v) && Array.isArray(v.phases) && v.phases.every(p => isObject(p) && Array.isArray(p.tasks)));
 }
 
 function isDraftOrNull(v: unknown): v is AssessmentDraft | null {
@@ -305,6 +313,7 @@ function isDraftOrNull(v: unknown): v is AssessmentDraft | null {
 
 // ---- Provider ----
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { showToast } = useToast();
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
 
   // Hydrate from localStorage on mount
@@ -325,6 +334,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const activity = readKey(STORAGE_KEYS.activity, isActivityArray) ?? [];
     const settings = readKey(STORAGE_KEYS.settings, isSettings) ?? DEFAULT_SETTINGS;
 
+    if (takeInvalidRead()) {
+      dispatch({type:'RESET_TO_SEED'});
+      showToast('Saved data was reset', 'info');
+      return;
+    }
     dispatch({
       type: 'HYDRATE',
       payload: { profile, attempts, draft, roadmap, projects, chat, activity, settings },
@@ -372,13 +386,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     writeKey(STORAGE_KEYS.settings, state.settings);
   }, [state.settings, state.hydrated]);
 
+  const lastBadgeProfile = useRef<UserProfile | null>(null);
   // Badge evaluation
   useEffect(() => {
     if (!state.hydrated) return;
+    const notify = lastBadgeProfile.current === state.profile;
+    lastBadgeProfile.current = state.profile;
     const previousBadgeIds = new Set(Object.keys(state.settings.unlockedBadges));
     const earnedBadges = evaluateBadges(state);
     earnedBadges.forEach(id => {
       if (!previousBadgeIds.has(id)) {
+        if (notify) showToast('Badge unlocked: ' + (BADGES.find(b => b.id === id)?.title ?? id), 'success');
         dispatch({ type: 'UNLOCK_BADGE', badgeId: id });
       }
     });
@@ -424,24 +442,24 @@ export function useApp() {
     saveDraft: (draft: AssessmentDraft | null) => dispatch({ type: 'SAVE_DRAFT', draft }),
     submitAssessment: (attempt: AssessmentAttempt) => dispatch({ type: 'SUBMIT_ASSESSMENT', attempt }),
     generateRoadmap: () => dispatch({ type: 'GENERATE_ROADMAP' }),
+    unlockBadge: (badgeId: string) => dispatch({ type: 'UNLOCK_BADGE', badgeId }),
     toggleTask: (phaseId: string, taskId: string) => dispatch({ type: 'TOGGLE_TASK', phaseId, taskId }),
     startProject: (projectId: string) => dispatch({ type: 'START_PROJECT', projectId }),
     toggleMilestone: (projectId: string, milestoneIndex: number) =>
       dispatch({ type: 'TOGGLE_MILESTONE', projectId, milestoneIndex }),
     completeProject: (projectId: string, repoUrl?: string) =>
       dispatch({ type: 'COMPLETE_PROJECT', projectId, repoUrl }),
-    appendChat: (message: ChatMessage) => dispatch({ type: 'APPEND_CHAT', message }),
+    appendChat: (message: ChatMessage, replyTo?: string) => dispatch({ type: 'APPEND_CHAT', message, replyTo }),
     clearChat: () => dispatch({ type: 'CLEAR_CHAT' }),
     logActivity: (entry: ActivityEntry) => dispatch({ type: 'LOG_ACTIVITY', entry }),
     toggleChecklist: (key: string) => dispatch({ type: 'TOGGLE_CHECKLIST', key }),
     resetToSeed: () => {
       dispatch({ type: 'RESET_TO_SEED' });
-      // Re-hydrate
-      window.location.reload();
+
     },
     clearAll: () => {
       dispatch({ type: 'CLEAR_ALL' });
-      window.location.href = '/onboarding';
+
     },
   }), [dispatch]);
 

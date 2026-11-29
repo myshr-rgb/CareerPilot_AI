@@ -2,7 +2,7 @@
 // CareerPilot AI — LLM Provider (fetch-based, Gemini & OpenAI compatible)
 // ============================================================
 import type { AIProvider, MentorRequest, GapPlanRequest, ImprovementPlan } from './types';
-import { SYSTEM_MENTOR_PROMPT, buildMentorPrompt, buildPlanPrompt } from './prompts';
+import { SYSTEM_MENTOR_PROMPT, buildPlanPrompt } from './prompts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -32,13 +32,9 @@ export class LLMProvider implements AIProvider {
     this.config = config;
   }
 
-  public async mentor(req: MentorRequest): Promise<string> {
-    const prompt = buildMentorPrompt(req);
-
-    if (this.config.provider === 'gemini') {
-      return this.callGemini(SYSTEM_MENTOR_PROMPT + '\n\n' + prompt);
-    }
-    return this.callOpenAI(SYSTEM_MENTOR_PROMPT, prompt);
+  public async mentor({ message: question }: Pick<MentorRequest, 'message'>): Promise<string> {
+    if (this.config.provider === 'gemini') return this.callGemini(SYSTEM_MENTOR_PROMPT + '\n' + question);
+    return this.callOpenAI(SYSTEM_MENTOR_PROMPT, question);
   }
 
   public async plan(req: GapPlanRequest): Promise<ImprovementPlan> {
@@ -78,6 +74,7 @@ export class LLMProvider implements AIProvider {
 
     const res = await fetch(url, {
       method: 'POST',
+      signal: AbortSignal.timeout(8000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
@@ -110,6 +107,7 @@ export class LLMProvider implements AIProvider {
 
     const res = await fetch(url, {
       method: 'POST',
+      signal: AbortSignal.timeout(8000),
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${this.config.apiKey}`,

@@ -31,7 +31,7 @@ function sortGaps(gaps: SkillGap[]): SkillGap[] {
 }
 
 function pickTasksForSkill(skillId: SkillId, count: number, existingIds: Set<string>): RoadmapTask[] {
-  const resources = (RESOURCES_BY_SKILL[skillId] ?? []).filter(r => !existingIds.has(r.id));
+  const resources = (RESOURCES_BY_SKILL[skillId] ?? []).filter(r => !existingIds.has(r.url));
   const picked = resources.slice(0, count);
   return picked.map(r => ({
     id: generateId('task'),
@@ -49,8 +49,8 @@ export function generateRoadmap(input: GenerateRoadmapInput): Roadmap {
   const { career, gaps, hoursPerDay, weeks, now = new Date() } = input;
   const sortedGaps = sortGaps(gaps);
 
-  const phaseCount = clamp(Math.round(weeks / WEEKS_PER_PHASE), MIN_PHASES, MAX_PHASES);
-  const weeksPerPhase = Math.floor(weeks / phaseCount);
+  const phaseCount = clamp(Math.round(weeks / WEEKS_PER_PHASE), Math.min(MIN_PHASES, Math.floor(weeks / 2)), MAX_PHASES);
+
 
   const phases: RoadmapPhase[] = [];
   const usedResourceIds = new Set<string>();
@@ -58,7 +58,7 @@ export function generateRoadmap(input: GenerateRoadmapInput): Roadmap {
   // Allocate skills to phases proportionally
   const gapChunks: SkillGap[][] = Array.from({ length: phaseCount }, () => []);
   sortedGaps.forEach((gap, i) => {
-    gapChunks[Math.min(i, phaseCount - 1)].push(gap);
+    gapChunks[i % Math.max(1, phaseCount - 1)].push(gap);
   });
 
   const phaseLabels = ['Foundation', 'Core Skills', 'Advanced Topics', 'Specialisation', 'Capstone Prep', 'Portfolio & Interview'];
@@ -66,8 +66,8 @@ export function generateRoadmap(input: GenerateRoadmapInput): Roadmap {
   for (let p = 0; p < phaseCount; p++) {
     const isLastPhase = p === phaseCount - 1;
     const phaseGaps = gapChunks[p];
-    const weekStart = p * weeksPerPhase + 1;
-    const weekEnd = isLastPhase ? weeks : (p + 1) * weeksPerPhase;
+    const weekStart = Math.floor(p * weeks / phaseCount) + 1;
+    const weekEnd = isLastPhase ? weeks : Math.floor((p + 1) * weeks / phaseCount);
 
     // Target minutes for this phase
     const targetMinutes = hoursPerDay * 60 * 5 * (weekEnd - weekStart + 1) * 0.7;
@@ -121,6 +121,7 @@ export function generateRoadmap(input: GenerateRoadmapInput): Roadmap {
         proj.careerIds.includes(career.id) && proj.difficulty === 'Intermediate'
       ) ?? PROJECTS.find(proj => proj.careerIds.includes(career.id));
 
+      if (matchingProject) capstoneTasks[0].resourceUrl = '/projects?project=' + matchingProject.id;
       phases.push({
         id: generateId('phase'),
         title: phaseLabels[Math.min(p, phaseLabels.length - 1)],
@@ -155,8 +156,17 @@ export function generateRoadmap(input: GenerateRoadmapInput): Roadmap {
         const fallbackSkill = career.requiredSkills[0].skillId as SkillId;
         const extra = pickTasksForSkill(fallbackSkill, TASKS_PER_PHASE_MIN - tasks.length, usedResourceIds);
         tasks.push(...extra);
+        extra.forEach(task => usedResourceIds.add(task.resourceUrl));
       }
 
+      while (tasks.length < TASKS_PER_PHASE_MIN) {
+        const skillId = skillsToUse[0].skillId;
+        const resource = RESOURCES_BY_SKILL[skillId]?.[0];
+        const action = ['Review the fundamentals', 'Work through an example', 'Document a worked example'][tasks.length];
+        tasks.push({ id: generateId('task'), title: action + ' in ' + skillId, skillId,
+          resourceTitle: resource?.title ?? 'Project Hub', resourceUrl: resource?.url ?? '/projects',
+          estMinutes: 60, done: false });
+      }
       const skillNames = [...new Set(skillsToUse.map(g => g.skillId.replace(/-/g, ' ')))].slice(0, 2).join(' & ');
       phases.push({
         id: generateId('phase'),
@@ -169,6 +179,11 @@ export function generateRoadmap(input: GenerateRoadmapInput): Roadmap {
     }
   }
 
+  for (const phase of phases) {
+    const budget = hoursPerDay * 60 * 5 * (phase.weekEnd - phase.weekStart + 1) * 0.7;
+    const total = phase.tasks.reduce((sum, task) => sum + task.estMinutes, 0);
+    phase.tasks.forEach(task => { task.estMinutes = Math.max(1, Math.round(budget * task.estMinutes / total)); });
+  }
   return {
     careerId: career.id,
     generatedAt: now.toISOString(),
@@ -202,4 +217,13 @@ export function deriveRoadmapProgress(roadmap: Roadmap): {
   const milestonesDone = phaseStatuses.filter(s => s === 'mastered').length;
 
   return { totalTasks, doneTasks, pct, phaseStatuses, milestonesDone };
+}
+
+export function projectedCompletion(roadmap: Roadmap, startDate: string, weeks: number, hours: number, today = new Date()): Date {
+  const remaining = roadmap.phases.flatMap(p => p.tasks).reduce((sum, task) => sum + (task.done ? 0 : task.estMinutes), 0);
+  const target = new Date(startDate);
+  target.setDate(target.getDate() + weeks * 7);
+  const pace = new Date(today);
+  pace.setDate(pace.getDate() + Math.ceil(remaining / (60 * Math.max(1, hours))));
+  return new Date(Math.max(target.getTime(), pace.getTime()));
 }
