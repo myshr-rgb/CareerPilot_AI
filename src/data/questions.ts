@@ -55,6 +55,13 @@ export const QUESTIONS: Question[] = [
     correctIndex: 2,
     explanation: 'LEFT JOIN returns all rows from the left table and matched rows from the right; unmatched right columns are NULL.',
   },
+  {
+    id: 'sql-03', skillId: 'sql', difficulty: 2,
+    prompt: 'Which constraint ensures that all values in a column are distinct and cannot be NULL?',
+    options: ['UNIQUE', 'CHECK', 'PRIMARY KEY', 'FOREIGN KEY'],
+    correctIndex: 2,
+    explanation: 'PRIMARY KEY uniquely identifies each record in a table, requiring both uniqueness and NOT NULL constraints.',
+  },
 
   // ----- Math & Stats -----
   {
@@ -146,6 +153,13 @@ export const QUESTIONS: Question[] = [
     correctIndex: 2,
     explanation: 'Line charts connect data points over a continuous time axis, making trends immediately visible.',
   },
+  {
+    id: 'dv-02', skillId: 'data-viz', difficulty: 2,
+    prompt: 'What visual variable is most effective for encoding quantitative data accurately for human perception?',
+    options: ['Position along a common scale', 'Color saturation', 'Area / Size', 'Curvature'],
+    correctIndex: 0,
+    explanation: 'According to Cleveland & McGill\'s perceptual hierarchy, position along a common scale is the most accurate encoding for humans.',
+  },
 
   // ----- DSA -----
   {
@@ -212,6 +226,39 @@ export const QUESTIONS: Question[] = [
     correctIndex: 1,
     explanation: 'useEffect is the hook for side effects: data fetching, subscriptions, manually changing the DOM.',
   },
+  {
+    id: 'react-02', skillId: 'react', difficulty: 2,
+    prompt: 'Why should you provide a stable `key` prop when rendering a dynamic list in React?',
+    options: [
+      'It applies CSS styling to list items',
+      'It helps React identify which items have changed, been added, or been removed during reconciliation',
+      'It binds event listeners automatically',
+      'It renders items directly into the shadow DOM',
+    ],
+    correctIndex: 1,
+    explanation: 'Keys allow React\'s virtual DOM diffing algorithm to match elements between renders, preventing expensive unmounting and visual state bugs.',
+  },
+
+  // ----- Backend & APIs -----
+  {
+    id: 'be-01', skillId: 'backend-apis', difficulty: 2,
+    prompt: 'Which HTTP status code signifies that a resource was successfully created on the server?',
+    options: ['200 OK', '201 Created', '204 No Content', '301 Moved Permanently'],
+    correctIndex: 1,
+    explanation: 'HTTP 201 Created is the standard response when an action results in the creation of a new resource.',
+  },
+  {
+    id: 'be-02', skillId: 'backend-apis', difficulty: 2,
+    prompt: 'What does idempotent mean in the context of RESTful HTTP methods?',
+    options: [
+      'The method executes in zero milliseconds',
+      'Making multiple identical requests produces the same server state as a single request',
+      'The method only allows read-only operations',
+      'The response is automatically cached by the browser',
+    ],
+    correctIndex: 1,
+    explanation: 'An idempotent HTTP method (like GET, PUT, DELETE) produces the same effect on the server regardless of whether it is called once or ten times.',
+  },
 
   // ----- Cloud -----
   {
@@ -221,6 +268,60 @@ export const QUESTIONS: Question[] = [
     correctIndex: 1,
     explanation: 'AWS Fargate is a serverless compute engine for containers that removes the need to manage EC2 instances.',
   },
+  {
+    id: 'cloud-02', skillId: 'cloud', difficulty: 2,
+    prompt: 'What is the primary benefit of deploying applications across multiple Availability Zones (Multi-AZ)?',
+    options: [
+      'Lower compute pricing per hour',
+      'High availability and fault tolerance against data center outages',
+      'Faster code compilation times',
+      'Automatic container dockerization',
+    ],
+    correctIndex: 1,
+    explanation: 'Multi-AZ deployments ensure that if one physical data center suffers a failure, traffic can seamlessly fail over to an alternate AZ.',
+  },
+
+  // ----- DevOps -----
+  {
+    id: 'devops-01', skillId: 'devops', difficulty: 2,
+    prompt: 'What is the key difference between Continuous Delivery and Continuous Deployment?',
+    options: [
+      'Continuous Delivery requires manual approval before deploying to production, whereas Continuous Deployment releases automatically',
+      'Continuous Delivery only runs unit tests, whereas Continuous Deployment compiles binaries',
+      'Continuous Delivery is for frontend, Deployment is for backend',
+      'There is no difference; they are synonyms',
+    ],
+    correctIndex: 0,
+    explanation: 'Continuous Delivery keeps code in a deployable state with manual sign-off for release; Continuous Deployment automates production release without human gates.',
+  },
+  {
+    id: 'devops-02', skillId: 'devops', difficulty: 2,
+    prompt: 'In Docker, what is a multi-stage build primarily used for?',
+    options: [
+      'Running multiple Docker daemons simultaneously',
+      'Creating lightweight production images by separating build tools from the final runtime',
+      'Deploying containers to multiple cloud providers at once',
+      'Speeding up internet bandwidth',
+    ],
+    correctIndex: 1,
+    explanation: 'Multi-stage builds allow compiling in an environment with full build tools, then copying only the resulting artifacts into a tiny production runtime image.',
+  },
+
+  // ----- Linux & Networking -----
+  {
+    id: 'ln-01', skillId: 'linux-networking', difficulty: 2,
+    prompt: 'Which command displays active network connections, routing tables, and interface statistics in Linux?',
+    options: ['netstat / ss', 'top', 'chmod', 'grep'],
+    correctIndex: 0,
+    explanation: '`ss` (and historically `netstat`) inspects sockets, listening ports, and TCP/UDP connections in Linux.',
+  },
+  {
+    id: 'ln-02', skillId: 'linux-networking', difficulty: 2,
+    prompt: 'What is the default port used by HTTPS encrypted communication?',
+    options: ['80', '22', '443', '8080'],
+    correctIndex: 2,
+    explanation: 'Port 443 is the standard port for HTTPS (TLS/SSL). Port 80 is HTTP, 22 is SSH.',
+  },
 
   // ----- Security -----
   {
@@ -229,6 +330,18 @@ export const QUESTIONS: Question[] = [
     options: ['XSS', 'CSRF', 'SQL Injection', 'Buffer Overflow'],
     correctIndex: 2,
     explanation: 'SQL Injection inserts malicious SQL into an input field, manipulating the database query.',
+  },
+  {
+    id: 'sec-02', skillId: 'security', difficulty: 2,
+    prompt: 'What security mechanism protects web applications against Cross-Site Request Forgery (CSRF)?',
+    options: [
+      'Anti-CSRF synchronizer tokens and SameSite cookies',
+      'Disabling HTTPS encryption',
+      'Storing passwords in plaintext in localStorage',
+      'Removing all API authentication headers',
+    ],
+    correctIndex: 0,
+    explanation: 'CSRF protection relies on unique, unpredictable anti-CSRF tokens validating user intent and SameSite cookie policies preventing unauthorized cross-site requests.',
   },
 
   // ----- UI/UX -----
@@ -243,6 +356,37 @@ export const QUESTIONS: Question[] = [
     ],
     correctIndex: 1,
     explanation: 'Wireframes are low-fidelity blueprints showing layout and content hierarchy without final visual design.',
+  },
+  {
+    id: 'ux-02', skillId: 'ui-ux', difficulty: 2,
+    prompt: 'According to Hick\'s Law, what happens to decision time as the number of choices increases?',
+    options: [
+      'Decision time decreases exponentially',
+      'Decision time increases logarithmically with the number of alternatives',
+      'Decision time remains completely constant',
+      'Users immediately abandon the interface',
+    ],
+    correctIndex: 1,
+    explanation: 'Hick\'s Law states that the time taken to make a decision increases logarithmically as the number and complexity of choices increase.',
+  },
+  {
+    id: 'ux-03', skillId: 'ui-ux', difficulty: 2,
+    prompt: 'What is the minimum WCAG AA contrast ratio required for standard body text against its background?',
+    options: ['3:1', '4.5:1', '7:1', '10:1'],
+    correctIndex: 1,
+    explanation: 'WCAG 2.1 Level AA requires a contrast ratio of at least 4.5:1 for normal text and 3:1 for large text.',
+  },
+  {
+    id: 'ux-04', skillId: 'ui-ux', difficulty: 2,
+    prompt: 'What does "affordance" mean in product design?',
+    options: [
+      'How expensive the software license is',
+      'The perceived and actual properties of an object that suggest how it can be used',
+      'The screen refresh rate',
+      'The maximum number of fonts allowed',
+    ],
+    correctIndex: 1,
+    explanation: 'An affordance is a clue about how an object should be used (e.g., a button with a raised appearance affording clicking).',
   },
 ];
 

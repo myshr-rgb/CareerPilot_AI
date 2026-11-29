@@ -1,90 +1,126 @@
 // ============================================================
-// CareerPilot AI — DashboardPage (Phase 1 Shell)
+// CareerPilot AI — DashboardPage (Phase 2 Wired)
 // ============================================================
-import { PageHeader } from '../components/layout/PageHeader';
-import { Card } from '../components/ui/Card';
-import { StatCard } from '../components/ui/StatCard';
-import { Button } from '../components/ui/Button';
 import { useApp } from '../hooks/useApp';
-import { Sparkles, ArrowRight, Target, Clock, CheckCircle2, Award } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import {
+  GreetingBanner,
+  WeeklyActivityChart,
+  SkillProficiencyList,
+  ActiveGoalCard,
+  AiRecommendationCard,
+  UpcomingMilestones,
+  RecentBadges,
+} from '../components/dashboard';
+import { StatCard } from '../components/ui/StatCard';
+import { computeReadiness, countMastered } from '../utils/skillEngine';
+import { computeWeeklyHours, computeWeeklyChart, computeStreak } from '../utils/activityUtils';
+import { PROJECTS } from '../data/projects';
+import { Target, CheckCircle2, Clock, FolderKanban } from 'lucide-react';
 
 export function DashboardPage() {
-  const { state, goalCareer } = useApp();
+  const { state, goalCareer, skillLevels, gaps } = useApp();
   const profile = state.profile;
 
+  // 1. Readiness %
+  const readiness = goalCareer ? computeReadiness(goalCareer, skillLevels) : 0;
+
+  // 2. Skills Mastered
+  const { mastered, total } = goalCareer
+    ? countMastered(goalCareer, skillLevels)
+    : { mastered: 0, total: 0 };
+
+  // 3. Weekly Hours & Activity
+  const weeklyHours = computeWeeklyHours(state.activity);
+  const targetWeeklyHours = (profile.hoursPerDay || 2) * 7;
+  const weeklyChartData = computeWeeklyChart(state.activity);
+  const streak = computeStreak(state.activity);
+
+  // 4. Projects completed
+  const careerProjects = goalCareer
+    ? PROJECTS.filter(p => p.careerIds.includes(goalCareer.id))
+    : PROJECTS;
+  const completedProjectsCount = state.projects.filter(p => p.status === 'completed').length;
+
+  // 5. Highest priority gap
+  const sortedGaps = [...gaps].sort((a, b) => b.gap - a.gap);
+  const topGap = sortedGaps[0];
+
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        title={`Welcome back, ${profile.name || 'Alex'}!`}
-        description="Here is your daily career readiness overview. Track your learning sprint and progress toward your goal."
-        badge={
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-positive-soft text-positive-text">
-            <span className="h-2 w-2 rounded-full bg-positive animate-pulse" />
-            Active Sprint
-          </span>
-        }
-        actions={
-          <Link to="/roadmap">
-            <Button variant="primary" icon={<ArrowRight size={16} />}>
-              Continue Roadmap
-            </Button>
-          </Link>
-        }
+    <div className="flex flex-col gap-6 md:gap-8 pb-12">
+      {/* 1. Greeting Banner */}
+      <GreetingBanner
+        name={profile.name || 'Alex'}
+        careerTitle={goalCareer?.title || 'AI/ML Engineer'}
+        streak={streak}
       />
 
-      {/* KPI Stat Cards */}
+      {/* 2. Four Derived Core KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
-          eyebrow="Target Role"
-          value={goalCareer?.title || 'AI/ML Engineer'}
-          sub={`${profile.hoursPerDay || 2} hrs/day commitment`}
+          eyebrow="Career Readiness"
+          value={`${readiness}%`}
+          sub={`Threshold fit for ${goalCareer?.title || 'Role'}`}
           icon={<Target size={20} className="text-positive" />}
         />
         <StatCard
-          eyebrow="Roadmap Progress"
-          value="25%"
-          sub="Phase 1 completed"
-          icon={<CheckCircle2 size={20} className="text-positive" />}
+          eyebrow="Skills Mastered"
+          value={`${mastered} / ${total}`}
+          sub="At or above target proficiency"
+          icon={<CheckCircle2 size={20} className="text-positive-text" />}
         />
         <StatCard
-          eyebrow="Weekly Activity"
-          value="7.5 hrs"
-          sub="Target: 14 hrs / week"
+          eyebrow="Weekly Focus"
+          value={`${weeklyHours} hrs`}
+          sub={`Target: ${targetWeeklyHours} hrs / week`}
           icon={<Clock size={20} className="text-warning" />}
         />
         <StatCard
-          eyebrow="Badges Unlocked"
-          value={Object.keys(state.settings.unlockedBadges).length || 3}
-          sub="Top 5% consistency"
-          icon={<Award size={20} className="text-positive-text" />}
+          eyebrow="Portfolio Projects"
+          value={`${completedProjectsCount} / ${careerProjects.length}`}
+          sub="Verified capstone builds"
+          icon={<FolderKanban size={20} className="text-accent-fg" />}
         />
       </div>
 
-      {/* Phase 1 Overview Banner */}
-      <Card className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-gradient-to-r from-surface to-surface-2 border border-border/12">
-        <div className="flex items-start gap-4">
-          <div className="p-3 rounded-xl bg-accent text-accent-fg">
-            <Sparkles size={24} className="text-positive-text" />
-          </div>
-          <div className="flex flex-col gap-1">
-            <h2 className="font-serif text-lg font-semibold text-text">
-              Current Focus: Machine Learning Fundamentals
-            </h2>
-            <p className="text-sm text-text-muted max-w-xl">
-              You are currently on Track for {goalCareer?.title || 'AI/ML Engineer'}. All core engines (Match, Skill Gap, Roadmap) are initialised and hydrated.
-            </p>
-          </div>
+      {/* 3. Primary Section: Weekly Activity Chart & Skill Proficiency */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7">
+          <WeeklyActivityChart
+            data={weeklyChartData}
+            totalHours={weeklyHours}
+            targetHours={targetWeeklyHours}
+          />
         </div>
-        <div className="flex items-center gap-3 shrink-0">
-          <Link to="/assessment">
-            <Button variant="secondary">Take Assessment</Button>
-          </Link>
-          <Link to="/skill-gap">
-            <Button variant="primary">View Skill Gap</Button>
-          </Link>
+        <div className="lg:col-span-5">
+          <SkillProficiencyList
+            requiredSkills={goalCareer?.requiredSkills || []}
+            skillLevels={skillLevels}
+          />
         </div>
-      </Card>
+      </div>
+
+      {/* 4. Strategic Cards: Goal Card & AI Recommendation */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <ActiveGoalCard
+          career={goalCareer}
+          dailyHours={profile.hoursPerDay || 2}
+          weeks={profile.weeks || 12}
+        />
+        <AiRecommendationCard
+          topGap={topGap}
+          roadmap={state.roadmap}
+        />
+      </div>
+
+      {/* 5. Progress Milestones & Unlocked Badges */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-6">
+          <UpcomingMilestones roadmap={state.roadmap} />
+        </div>
+        <div className="lg:col-span-6">
+          <RecentBadges unlockedBadges={state.settings.unlockedBadges} />
+        </div>
+      </div>
     </div>
   );
 }

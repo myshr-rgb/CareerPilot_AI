@@ -48,11 +48,11 @@
 - [x] Toast, Modal/ConfirmDialog, EmptyState, Skeleton, ErrorBoundary
 - [x] All 12 routes render a page shell, 404 page
 
-**Phase 2 — Core flows**
-- [ ] Dashboard
-- [ ] Career Explorer (+ match engine, goal change, Explore quiz)
-- [ ] Skill Assessment (question bank, quiz, results, persistence)
-- [ ] Skill Gap (engine, radar, list, AI plan + fallback)
+**Phase 2 — Core flows (COMPLETE — smoke test passed)**
+- [x] Dashboard
+- [x] Career Explorer (+ match engine, goal change, Explore quiz)
+- [x] Skill Assessment (question bank, quiz, results, persistence)
+- [x] Skill Gap (engine, radar, list, AI plan + fallback)
 
 **Phase 3 — Roadmap, Mentor, secondary**
 - [ ] Roadmap engine + page (checkboxes → live progress)
@@ -77,3 +77,4 @@
 
 ### 7. Change log
 - 2026-11-29 13:00 · Phase 1 Complete: Scaffolded Vite+TS+Tailwind, design tokens, safe storage, seed builder, pure engines, AppContext, full UI kit, layout shell, 12 routed pages, 404 page, build passed with zero errors · src/*, package.json, tsconfig.json
+- 2026-11-29 13:30 · Phase 2 Complete: Built aiService boundary (LLM + fallback), wired Dashboard (derived KPIs, Recharts weekly activity chart, proficiency list), Career Explorer (search, filter, sort, match engine, quiz modal), Skill Assessment (quiz loop, keyboard support, question matrix, draft persistence, timer, Recharts results), and Skill Gap (radar chart, severity list, AI improvement plan) · src/components/{dashboard,careers,assessment,skillgap}/*, src/pages/*, src/services/ai/*

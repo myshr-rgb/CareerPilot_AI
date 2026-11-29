@@ -1,91 +1,209 @@
 // ============================================================
-// CareerPilot AI — CareerExplorerPage (Phase 1 Shell)
+// CareerPilot AI — CareerExplorerPage (Phase 2 Wired)
 // ============================================================
+import { useState, useMemo } from 'react';
 import { PageHeader } from '../components/layout/PageHeader';
-import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import { Chip } from '../components/ui/Chip';
+import {
+  TopMatchHero,
+  CareerFilters,
+  CareerCard,
+  ExploreQuizModal,
+  type CareerCategory,
+  type CareerDifficulty,
+  type CareerSort,
+} from '../components/careers';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
+import { EmptyState } from '../components/ui/EmptyState';
 import { CAREERS } from '../data/careers';
 import { useApp } from '../hooks/useApp';
-import { formatSalary } from '../utils/format';
-import { Compass, Check } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useToast } from '../hooks/useToast';
+import { computeCareerMatch } from '../utils/matchEngine';
+import type { Career } from '../types';
+import { Compass, RotateCcw } from 'lucide-react';
 
 export function CareerExplorerPage() {
-  const { state, setGoal } = useApp();
-  const currentGoalId = state.profile.goalCareerId;
+  const { state, setGoal, skillLevels } = useApp();
+  const { showToast } = useToast();
+  const profile = state.profile;
+  const currentGoalId = profile.goalCareerId;
+
+  // Filter & Search state
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<CareerCategory>('All');
+  const [selectedDifficulty, setSelectedDifficulty] = useState<CareerDifficulty>('All');
+  const [sortBy, setSortBy] = useState<CareerSort>('match');
+
+  // Modal states
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [pendingCareer, setPendingCareer] = useState<Career | null>(null);
+
+  // Compute match % for each career
+  const careersWithMatch = useMemo(() => {
+    return CAREERS.map(career => {
+      const matchPct = computeCareerMatch(
+        career,
+        profile.interests,
+        profile.selfSkills,
+        state.attempts
+      );
+      return { career, matchPct };
+    });
+  }, [profile.interests, profile.selfSkills, state.attempts]);
+
+  // Top match hero (highest match career)
+  const topMatch = useMemo(() => {
+    return [...careersWithMatch].sort((a, b) => b.matchPct - a.matchPct)[0];
+  }, [careersWithMatch]);
+
+  // Category counts
+  const categoryCounts = useMemo(() => {
+    const counts: Record<CareerCategory, number> = {
+      All: CAREERS.length,
+      'AI & Data': 0,
+      'Software Engineering': 0,
+      'Cloud & Systems': 0,
+      Security: 0,
+      'Product & Design': 0,
+    };
+    CAREERS.forEach(c => {
+      if (counts[c.category] !== undefined) {
+        counts[c.category]++;
+      }
+    });
+    return counts;
+  }, []);
+
+  // Filtered & Sorted careers
+  const filteredCareers = useMemo(() => {
+    const searchLower = search.trim().toLowerCase();
+
+    return careersWithMatch
+      .filter(({ career }) => {
+        // Search matches title or category
+        if (searchLower) {
+          const matchTitle = career.title.toLowerCase().includes(searchLower);
+          const matchCategory = career.category.toLowerCase().includes(searchLower);
+          if (!matchTitle && !matchCategory) return false;
+        }
+        // Category filter
+        if (selectedCategory !== 'All' && career.category !== selectedCategory) {
+          return false;
+        }
+        // Difficulty filter
+        if (selectedDifficulty !== 'All' && career.difficulty !== selectedDifficulty) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === 'match') {
+          return b.matchPct - a.matchPct;
+        }
+        if (sortBy === 'salary') {
+          return b.career.salaryLpa[1] - a.career.salaryLpa[1];
+        }
+        if (sortBy === 'runway') {
+          return a.career.runwayMonths - b.career.runwayMonths;
+        }
+        return 0;
+      });
+  }, [careersWithMatch, search, selectedCategory, selectedDifficulty, sortBy]);
+
+  const handleConfirmSetGoal = () => {
+    if (!pendingCareer) return;
+    setGoal(pendingCareer.id, { regenerate: true });
+    showToast(`Active goal updated to ${pendingCareer.title}! Learning roadmap regenerated.`, 'success');
+    setPendingCareer(null);
+  };
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 pb-12">
       <PageHeader
         title="Career Explorer"
-        description="Browse high-demand tech careers tailored for engineering students. Compare requirements, runway time, and salary insights."
+        description="Discover high-growth technical domains. Compare live skill match scores, preparation runway, and indicative compensation."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {CAREERS.map(career => {
-          const isSelected = career.id === currentGoalId;
+      {/* Confirmation Dialog for Goal Switching */}
+      <ConfirmDialog
+        open={Boolean(pendingCareer)}
+        onClose={() => setPendingCareer(null)}
+        onConfirm={handleConfirmSetGoal}
+        title="Change Active Career Goal?"
+        description={
+          <span>
+            Switching your target to <strong>{pendingCareer?.title}</strong> will regenerate your learning roadmap and adjust all diagnostic gap calculations.
+          </span>
+        }
+        confirmLabel="Confirm & Regenerate Roadmap"
+        variant="primary"
+      />
 
-          return (
-            <Card key={career.id} className="flex flex-col justify-between gap-6 hover:border-positive/40 transition-colors">
-              <div className="flex flex-col gap-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-lg bg-surface-3 flex items-center justify-center text-positive-text">
-                      <Compass size={20} aria-hidden="true" />
-                    </div>
-                    <div>
-                      <h3 className="font-serif font-semibold text-lg text-text">{career.title}</h3>
-                      <span className="text-xs text-text-faint">{career.category}</span>
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <Chip variant="positive">
-                      <Check size={12} aria-hidden="true" />
-                      Active Goal
-                    </Chip>
-                  )}
-                </div>
+      {/* Explore Interest Quiz Modal */}
+      <ExploreQuizModal
+        open={quizOpen}
+        onClose={() => setQuizOpen(false)}
+        onSelectCareer={career => {
+          setPendingCareer(career);
+        }}
+      />
 
-                <p className="text-sm text-text-muted">{career.tagline}</p>
+      {/* Top Match Hero */}
+      {topMatch && !search && selectedCategory === 'All' && (
+        <TopMatchHero
+          career={topMatch.career}
+          matchPct={topMatch.matchPct}
+          isActiveGoal={topMatch.career.id === currentGoalId}
+          onSetGoal={career => setPendingCareer(career)}
+        />
+      )}
 
-                <div className="flex flex-wrap gap-1.5">
-                  {career.interestTags.slice(0, 3).map(tag => (
-                    <Chip key={tag} variant="neutral">{tag}</Chip>
-                  ))}
-                </div>
+      {/* Filter Bar */}
+      <CareerFilters
+        search={search}
+        onSearchChange={setSearch}
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
+        categoryCounts={categoryCounts}
+        selectedDifficulty={selectedDifficulty}
+        onDifficultyChange={setSelectedDifficulty}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        onOpenQuiz={() => setQuizOpen(true)}
+      />
 
-                <div className="pt-2 border-t border-border/12 flex flex-col gap-1 text-xs text-text-muted">
-                  <div className="flex justify-between">
-                    <span>Est. Runway:</span>
-                    <span className="font-medium text-text">{career.runwayMonths} months</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Indicative Range:</span>
-                    <span className="font-medium text-text">{formatSalary(career.salaryLpa)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 pt-2">
-                <Button
-                  variant={isSelected ? 'secondary' : 'primary'}
-                  size="sm"
-                  className="flex-1"
-                  onClick={() => setGoal(career.id, { regenerate: false })}
-                >
-                  {isSelected ? 'Active Target' : 'Set as Active Goal'}
-                </Button>
-                <Link to={`/skill-gap?career=${career.id}`} className="shrink-0">
-                  <Button variant="ghost" size="sm">
-                    Gaps
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+      {/* Career Grid */}
+      {filteredCareers.length === 0 ? (
+        <EmptyState
+          icon={Compass}
+          title="No Matching Careers Found"
+          description={`No careers matched your search for "${search}". Try adjusting your filters or resetting your search query.`}
+          action={
+            <button
+              onClick={() => {
+                setSearch('');
+                setSelectedCategory('All');
+                setSelectedDifficulty('All');
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-positive-text hover:underline"
+            >
+              <RotateCcw size={14} aria-hidden="true" /> Reset Filters
+            </button>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredCareers.map(({ career, matchPct }) => (
+            <CareerCard
+              key={career.id}
+              career={career}
+              matchPct={matchPct}
+              isActiveGoal={career.id === currentGoalId}
+              skillLevels={skillLevels}
+              onSetGoal={c => setPendingCareer(c)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

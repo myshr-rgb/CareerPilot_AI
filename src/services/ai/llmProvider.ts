@@ -1,0 +1,115 @@
+// ============================================================
+// CareerPilot AI — LLM Provider (fetch-based, Gemini & OpenAI compatible)
+// ============================================================
+import type { AIProvider, MentorRequest, GapPlanRequest, ImprovementPlan } from './types';
+import { SYSTEM_MENTOR_PROMPT, buildMentorPrompt, buildPlanPrompt } from './prompts';
+
+interface LLMConfig {
+  provider: 'gemini' | 'openai';
+  apiKey: string;
+  model: string;
+}
+
+export class LLMProvider implements AIProvider {
+  private config: LLMConfig;
+
+  constructor(config: LLMConfig) {
+    this.config = config;
+  }
+
+  public async mentor(req: MentorRequest): Promise<string> {
+    const prompt = buildMentorPrompt(req);
+
+    if (this.config.provider === 'gemini') {
+      return this.callGemini(SYSTEM_MENTOR_PROMPT + '\n\n' + prompt);
+    }
+    return this.callOpenAI(SYSTEM_MENTOR_PROMPT, prompt);
+  }
+
+  public async plan(req: GapPlanRequest): Promise<ImprovementPlan> {
+    const prompt = buildPlanPrompt(req);
+    let raw = '';
+
+    if (this.config.provider === 'gemini') {
+      raw = await this.callGemini(prompt, true);
+    } else {
+      raw = await this.callOpenAI(
+        'You are an AI career planner. You always return strictly valid JSON matching the requested schema with no surrounding text or formatting.',
+        prompt,
+        true
+      );
+    }
+
+    // Clean backticks if any
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+    const parsed = JSON.parse(cleaned);
+
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.priorities)) {
+      throw new Error('Malformed improvement plan schema');
+    }
+    return parsed as ImprovementPlan;
+  }
+
+  private async callGemini(prompt: string, jsonMode = false): Promise<string> {
+    const model = this.config.model || 'gemini-1.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${this.config.apiKey}`;
+
+    const body: Record<string, unknown> = {
+      contents: [{ parts: [{ text: prompt }] }],
+    };
+    if (jsonMode) {
+      body['generationConfig'] = { responseMimeType: 'application/json' };
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Gemini API returned ${res.status}`);
+    }
+    const json = await res.json();
+    const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text || typeof text !== 'string') {
+      throw new Error('Empty reply from Gemini API');
+    }
+    return text.trim();
+  }
+
+  private async callOpenAI(system: string, user: string, jsonMode = false): Promise<string> {
+    const model = this.config.model || 'gpt-4o-mini';
+    const url = 'https://api.openai.com/v1/chat/completions';
+
+    const body: Record<string, unknown> = {
+      model,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+      ],
+    };
+    if (jsonMode) {
+      body['response_format'] = { type: 'json_object' };
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.config.apiKey}`,
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+      throw new Error(`OpenAI API returned ${res.status}`);
+    }
+    const json = await res.json();
+    const text = json?.choices?.[0]?.message?.content;
+    if (!text || typeof text !== 'string') {
+      throw new Error('Empty reply from OpenAI API');
+    }
+    return text.trim();
+  }
+}
