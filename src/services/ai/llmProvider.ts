@@ -61,9 +61,9 @@ export class LLMProvider implements AIProvider {
     return parsed;
   }
 
-  private async callGemini(prompt: string, jsonMode = false): Promise<string> {
-    const model = this.config.model || 'gemini-1.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${this.config.apiKey}`;
+private async callGemini(prompt: string, jsonMode = false): Promise<string> {
+    const model = this.config.model || 'gemini-3.8-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     const body: Record<string, unknown> = {
       contents: [{ parts: [{ text: prompt }] }],
@@ -75,7 +75,10 @@ export class LLMProvider implements AIProvider {
     const res = await fetch(url, {
       method: 'POST',
       signal: AbortSignal.timeout(8000),
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': this.config.apiKey.trim(),
+      },
       body: JSON.stringify(body),
     });
 
@@ -91,8 +94,8 @@ export class LLMProvider implements AIProvider {
   }
 
   private async callOpenAI(system: string, user: string, jsonMode = false): Promise<string> {
-    const model = this.config.model || 'gpt-4o-mini';
-    const url = 'https://api.openai.com/v1/chat/completions';
+    const model = 'openai/gpt-oss-20b';
+    const url = 'https://api.groq.com/openai/v1/chat/completions';
 
     const body: Record<string, unknown> = {
       model,
