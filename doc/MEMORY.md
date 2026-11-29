@@ -34,8 +34,8 @@
 ### 4. Hackathon constraints (non-negotiable)
 - [ ] Public GitHub repo, clean commit history, no secrets committed (`.env` ignored, `.env.example` present)
 - [ ] `README.md` contains the **live screen-recording video link** (mandatory) near the top
-- [ ] `README.md` documents **AI tools/APIs used**: which LLM + model, where it's called (`src/services/ai/*`), fallback behaviour, and that Antigravity was used to build the app
-- [ ] README has: problem, features, tech stack, setup (`npm i && npm run dev`), env vars, screenshots, demo persona, known limitations
+- [x] `README.md` documents **AI tools/APIs used**: which LLM + model, where it's called (`src/services/ai/*`), fallback behaviour, and that Antigravity was used to build the app
+- [x] README has: problem, features, tech stack, setup (`npm i && npm run dev`), env vars, screenshots, demo persona, known limitations
 - [ ] App runs from a fresh clone with **no env vars** (fallback mode)
 - Follow any additional rules in the official hackathon brief; if it conflicts with this file, the brief wins.
 
@@ -64,18 +64,20 @@
 - [x] My Profile (edit, reset, theme)
 - [x] Toasts wired to all P0 events
 
-**Phase 4 — Final QA & submission**
+**Phase 4 — Local cleanup, README and build verification complete; publication pending**
 - [ ] Full smoke test (PHASES.md §Phase 4) passes, no console errors
 - [ ] Responsive check (375 / 768 / 1280)
-- [ ] `npm run build` and `npm run lint` clean
-- [ ] README complete, screenshots added
+- [x] TypeScript, production build and lint pass
+- [x] Submission README, dashboard screenshot and requested link placeholders added
 - [ ] Demo video recorded, uploaded, link in README
-- [ ] Repo public, fresh-clone test passed
+- [x] Fresh local clone without .env: locked dependency install and production build passed
+- [ ] Public repository visibility and hosted Vercel app verified
 
 ### 6. Known cuts / deferred
 - Sidebar collapse deferred per Phase 1 cut line (using clean responsive mobile drawer + fixed desktop layout).
 
 ### 7. Change log
+- 2026-11-29 · Phase 4 local submission work complete. Replaced the README, captured the dashboard, defaulted .env.example to keyless mode, verified Git ignore rules and removed unreferenced code. TypeScript, lint, production build and fresh local clone build passed. Checked production routes and a keyless mentor reply in Edge. Vite reports a main-chunk size warning. Video and Vercel URLs remain placeholders. Exhaustive final click-through and public hosting verification remain open.
 - 2026-11-29 · Phase 3 complete. Verified three roadmap toggles, persisted completion and weekly hours, mentor suggestions and clear, Alex reset, and fresh onboarding via the six-question interest quiz in headless Edge. Checked secondary routes, project milestones, profile regeneration, theme persistence, corrupt JSON recovery, and overflow at 375/768/1280 px. Build, standalone TypeScript, and lint passed. A separate bad-key build used intercepted HTTP 401 and stalled requests to verify fallback and the 8-second deadline. Personalized mentor guidance stays local. With a provider configured, users may explicitly send only their composed question to the named provider.
 - 2026-11-29 · Phase 2 verification passed in Chromium against the production bundle. Fixed Explorer search and goal navigation, short question pools, assessment expiry and draft validation, career-specific gap previews, and improvement-plan validation. Verified quiz refresh, single expiry submission, per-skill results, Dashboard readiness updates, and fallback plan generation. Build and standalone TypeScript checks passed.
 - 2026-11-29 13:00 · Phase 1 Complete: Scaffolded Vite+TS+Tailwind, design tokens, safe storage, seed builder, pure engines, AppContext, full UI kit, layout shell, 12 routed pages, 404 page, build passed with zero errors · src/*, package.json, tsconfig.json
