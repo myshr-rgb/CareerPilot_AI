@@ -1,76 +1,63 @@
-﻿**Demo video** [LIVE_DEMO_VIDEO_LINK_HERE]  
-**Live Vercel app** [LIVE_VERCEL_APP_LINK_HERE]
+﻿# CareerPilot AI
 
-# CareerPilot AI
+**An end-to-end AI career development platform that transforms student profile inputs into personalized career paths, benchmarked skill gap analyses, phased learning roadmaps, and live AI mentorship.**
 
-College students choosing a technical career often have three separate questions. Which role fits my interests? Which skills do I need to improve? What can I realistically do this week? CareerPilot AI connects those decisions in one browser app. A student can explore eight careers, assess their skills and follow a roadmap built around the time they have available.
+* **Live Application (Hosted on Vercel):** [https://career-pilot-ai.vercel.app](https://YOUR-VERCEL-URL-HERE.vercel.app)
+* **Screen Recording Walkthrough (Google Drive):** [Watch Demo Video (2:45)](https://YOUR-GOOGLE-DRIVE-VIDEO-LINK-HERE)
 
-![Alex Johnson's CareerPilot dashboard showing readiness, weekly study hours and progress toward an AI/ML career](doc/screenshots/dashboard.png)
+---
 
-## Try Alex's plan
+## Mandatory Disclosure: AI Tools, APIs, Models & Third-Party Services
 
-The first visit opens the dashboard for **Alex Johnson**, a second-year B.Tech CSE student aiming to become an AI/ML Engineer. Alex knows some Python, HTML/CSS and SQL, is interested in AI and data science, and can study **two hours a day for 12 weeks**.
+| Category | Name | Purpose in CareerPilot AI |
+| :--- | :--- | :--- |
+| **LLM Inference API** | **Groq Cloud API** (`https://api.groq.com/openai/v1/chat/completions`) | Powers real-time conversational responses in the AI Career Mentor and structured JSON gap-improvement plans. |
+| **Foundation Model** | **`openai/gpt-oss-20b`** (served via Groq) | Primary language model generating personalized career guidance, study rhythms, and prioritized skill remediation steps. |
+| **Fallback Engine** | **Deterministic Local Rule Engine** (`fallbackProvider.ts`) | Context-aware local fallback ensuring zero-downtime responses when offline or if external API limits are reached. |
+| **AI Coding Assistants** | **GitHub Copilot & Google Gemini** | Used during development for code scaffolding, TypeScript debugging, API integration, and documentation drafting. |
+| **Hosting & Deployment** | **Vercel** | Continuous deployment and static SPA hosting with client-side route rewrites (`vercel.json`). |
+| **UI & Charting Libraries** | **React, TypeScript, Tailwind CSS, Recharts, Lucide Icons** | Frontend framework, type safety, responsive dark-mode UI, and interactive Radar/Bar/Line analytics charts. |
 
-1. Open **Skill Gap** to compare Alex's current skills with the role's targets. Generate an improvement plan to see a suggested allocation of study time.
-2. Open **AI Learning Roadmap**, expand the active phase and check off a task. Return to the dashboard to see the change in weekly hours, or visit **My Progress** to see completed tasks and milestones.
-3. Ask the **AI Mentor** what to study next. The reply identifies its source. The full mentor page and compact roadmap chat share the same conversation.
+---
 
-**My Profile → Start fresh** opens the four-step onboarding wizard. **Use Alex demo profile** restores the populated demo.
+## How Personalization Works (Input → Output)
 
-## Core features
+CareerPilot AI tailors every recommendation to the student's academic background, current skills, experience level, and career goal:
 
-| Area | What students can do |
-| --- | --- |
-| Career Explorer | Search and compare eight roles, take an interest quiz and select a career goal. |
-| Skill Assessment and Skill Gap | Resume an unfinished quiz, review answers, compare current and target levels, and generate a study plan. |
-| Learning Roadmap and Mentor | Follow phased tasks with learning resources, track milestones and ask for help with the next task. |
-| Project Hub and My Progress | Work through project milestones and track study activity, assessments and earned badges. |
-| Career Preparation and Profile | Practice interview questions, follow a readiness checklist and adjust the goal, schedule or theme. |
+1. **Career Path Recommendation (Undecided Students):**
+   * **Input:** Academic profile (e.g., *B.Tech CSE, 2nd year*), interests (*AI, problem solving*), current skills (*Python, basic maths*), and goal (*Not sure* — via the 60-second Career Match Quiz).
+   * **Output:** Ranked role matches (*AI/ML Engineer, Data Scientist*), required core skills (*Python, Statistics, Linear Algebra, ML fundamentals*), and an immediate starter project.
+2. **Skill Gap Analysis & Phased Roadmap (Goal-Oriented Students):**
+   * **Input:** Target role (e.g., *Full Stack Developer* or *AI/ML Engineer*), current skill self-rating + timed assessment scores (*HTML, CSS, JavaScript*), and experience level (*Beginner*).
+   * **Output:** Existing strengths (*Frontend fundamentals*), severity-ranked gaps (*Backend development & databases*), prioritized skills to build (*React, APIs, databases, Git*), and a live-synced phased checklist.
 
-## Run locally
+---
 
-From the repository root, with Node.js and npm installed, run the following commands and open the local URL printed by Vite.
+## Core Features
 
-```sh
+* **Executive Readiness Dashboard:** Real-time readiness score, skill mastery breakdown, and weekly study activity that dynamically recalculate as roadmap tasks are completed.
+* **Career Explorer & 60-Second Match Quiz:** Compares 8 high-growth tech tracks by salary, demand, and skill fit.
+* **Timed Skill Assessments & Radar Gap Analysis:** Domain quizzes feed directly into a benchmark Radar Chart classifying gaps as Critical, Moderate, or Low.
+* **One-Click AI Improvement Plan & Phased Roadmap:** Generates prioritized weekly study plans and interactive milestone checklists with persistent local storage.
+* **Project Hub & Career Preparation:** Portfolio-ready capstone projects and role-specific interview preparation drills.
+* **Context-Aware AI Career Mentor:** Live LLM mentor grounded in the user's active profile and skill gaps.
+
+---
+
+## Local Setup Instructions
+
+```bash
+# 1. Clone the repository
+git clone [https://github.com/myshr-rgb/CareerPilot_AI.git](https://github.com/myshr-rgb/CareerPilot_AI.git)
+cd CareerPilot_AI
+
+# 2. Install dependencies
 npm install
+
+# 3. Create a .env file in the root directory and add your API credentials
+VITE_AI_PROVIDER=openai
+VITE_AI_API_KEY=your_groq_api_key_here
+VITE_AI_MODEL=openai/gpt-oss-20b
+
+# 4. Run the local development server
 npm run dev
-```
-
-**Smart Fallback Mode works with zero API keys.** No environment file is needed for the demo. To verify the production build locally, run the following commands. Vite writes the site to `dist/`.
-
-```sh
-npx tsc --noEmit
-npm run lint
-npm run build
-npm run preview
-```
-
-## Optional AI configuration
-
-For a local live-model test, copy `.env.example` to `.env`, set the provider and key, then restart Vite. These variables are read at build time. **A key supplied through Vite is visible to browser users. Leave the key blank for a public demo.**
-
-| Variable | Purpose |
-| --- | --- |
-| `VITE_AI_PROVIDER` | Use `none` for local guidance, `gemini` for Google's Gemini API or `openai` for the OpenAI API. |
-| `VITE_AI_API_KEY` | Optional credential for the selected provider. The example leaves this empty. |
-| `VITE_AI_MODEL` | Optional model ID supported by your provider account. The defaults in this codebase are `gemini-1.5-flash` for Gemini and `gpt-4o-mini` for OpenAI. |
-
-## How the AI works
-
-The UI calls `src/services/ai/aiService.ts`. For mentor chat, personalized replies run locally by default. With a provider configured, a student can opt in to send the text of one composed question. Generating an improvement plan with a configured provider sends the target career, skill gaps, timeline and study capacity.
-
-- **Live responses.** `llmProvider.ts` calls Google Gemini's `generateContent` API or OpenAI's Chat Completions API. `prompts.ts` defines the instructions and requested plan format. The provider validates structured plans and applies an eight-second timeout.
-- **Smart Fallback Mode.** `fallbackProvider.ts` uses deterministic rules to answer questions about next tasks, gaps, resources and interview preparation. It also builds improvement plans. Missing credentials, failed requests, timeouts and unusable model output trigger local guidance.
-- **Scoring and progress.** TypeScript functions calculate career matches, skill gaps, roadmaps and completion from profile data and recorded activity. These calculations run locally in either AI mode.
-
-**Development tools.** Stitch supplied visual design references. Development used Antigravity, Claude, Gemini and OpenAI Codex. The live integrations shipped in the app are the optional Gemini and OpenAI APIs described above.
-
-## Tech stack
-
-React 18, TypeScript, Vite, React Router, Tailwind CSS, Lucide React, Recharts and Framer Motion. React Context manages application state, and versioned browser local storage persists it between visits.
-
-## Known limitations
-
-- Progress belongs to one browser and site origin. Clearing site data removes it. There is no account or cross-device sync.
-- Career targets, question banks, project templates and indicative salary ranges are curated demo data. Weekly hours reflect task estimates and logged activity.
-- Local mentor replies cover a defined set of career-planning topics. Live replies depend on connectivity, provider access and model availability.
