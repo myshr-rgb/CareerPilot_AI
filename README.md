@@ -2,8 +2,8 @@
 
 **An end-to-end AI career development platform that transforms student profile inputs into personalized career paths, benchmarked skill gap analyses, phased learning roadmaps, and live AI mentorship.**
 
-* **Live Application (Hosted on Vercel):** [https://career-pilot-ai.vercel.app](https://YOUR-VERCEL-URL-HERE.vercel.app)
-* **Screen Recording Walkthrough (Google Drive):** [Watch Demo Video (2:45)](https://YOUR-GOOGLE-DRIVE-VIDEO-LINK-HERE)
+* **Live Application (Hosted on Vercel):** [https://career-pilot-ai-eight-woad.vercel.app/](https://YOUR-VERCEL-URL-HERE.vercel.app)
+* **Screen Recording Walkthrough (Google Drive):** [Watch Demo Video (2:45)](https://drive.google.com/file/d/1VjVWXNo5KG3fISaaY8TUdSW7sID-PV2X/view?usp=drive_link)
 
 ---
 
