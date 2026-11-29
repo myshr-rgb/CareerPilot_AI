@@ -13,7 +13,7 @@ import { CAREERS } from './careers';
 import { generateRoadmap } from '../utils/roadmapEngine';
 import { computeSkillLevels } from '../utils/skillEngine';
 import { computeGaps } from '../utils/skillEngine';
-import { generateId, addDays, todayStr } from '../utils/format';
+import { generateId } from '../utils/format';
 
 function dateRelative(now: Date, offsetDays: number): string {
   const d = new Date(now);
@@ -228,14 +228,3 @@ function writeSeed(now: Date): void {
     console.error('[seed] Failed to write seed', err);
   }
 }
-
-/** Clear all app keys and set onboarded=false */
-export function clearAll(): void {
-  if (typeof window === 'undefined') return;
-  Object.values(STORAGE_KEYS).forEach(k => {
-    try { localStorage.removeItem(k); } catch { /* ignore */ }
-  });
-}
-
-// Re-export addDays for convenience
-export { addDays, todayStr };

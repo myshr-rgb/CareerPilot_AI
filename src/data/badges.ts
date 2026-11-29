@@ -17,5 +17,3 @@ export const BADGES: BadgeDefinition[] = [
   { id: 'ai-plan', title: 'Strategist', description: 'Generated your first AI improvement plan', icon: 'Lightbulb', unlockCriteria: 'Generate an AI plan in Skill Gap' },
   { id: 'mentor-5', title: 'Curious Mind', description: 'Had 5 conversations with the AI Mentor', icon: 'MessageSquare', unlockCriteria: 'Send 5 messages to the mentor' },
 ];
-
-export const BADGE_MAP = Object.fromEntries(BADGES.map(b => [b.id, b]));

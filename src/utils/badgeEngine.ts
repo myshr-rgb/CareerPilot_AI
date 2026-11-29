@@ -61,8 +61,3 @@ export function evaluateBadges(state: AppState): Set<string> {
 
   return earned;
 }
-
-/** Returns newly unlocked badges (not in previous set) */
-export function findNewBadges(previous: Set<string>, current: Set<string>): string[] {
-  return [...current].filter(id => !previous.has(id));
-}

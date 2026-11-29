@@ -16,14 +16,6 @@ export const STORAGE_KEYS = {
   settings: 'careerpilot:v1:settings',
 } as const;
 
-// Skill level thresholds
-export const LEVEL_THRESHOLDS = {
-  Beginner: 0,
-  Developing: 40,
-  Proficient: 65,
-  Advanced: 85,
-} as const;
-
 // Self-rating score map
 export const SELF_LEVEL_SCORE: Record<string, number> = {
   beginner: 30,
@@ -48,7 +40,6 @@ export const MAX_ATTEMPTS = 10;
 export const MAX_ACTIVITY_DAYS = 365;
 
 // Assessment
-export const QUESTIONS_PER_ASSESSMENT = 10;
 export const ASSESSMENT_TIMEOUT_SEC = 20 * 60; // 20 min
 
 // Roadmap phase constraints
@@ -57,12 +48,3 @@ export const MAX_PHASES = 6;
 export const WEEKS_PER_PHASE = 3;
 export const TASKS_PER_PHASE_MIN = 3;
 export const TASKS_PER_PHASE_MAX = 5;
-
-// Interest tags
-export const INTEREST_TAGS = [
-  'AI', 'Machine Learning', 'Data Science', 'Deep Learning', 'NLP',
-  'Computer Vision', 'Web Development', 'Frontend', 'Backend', 'Full Stack',
-  'Cloud', 'DevOps', 'Databases', 'Cybersecurity', 'Networking',
-  'UI/UX', 'Design', 'Mobile', 'Open Source', 'Research',
-  'Statistics', 'Mathematics', 'Problem Solving', 'Automation', 'APIs',
-] as const;

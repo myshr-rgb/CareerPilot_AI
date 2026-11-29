@@ -39,23 +39,10 @@ export function writeKey<T>(key: string, value: T): void {
   }
 }
 
-export function removeKey(key: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.removeItem(key);
-  } catch (err) {
-    console.error(`[storage] Remove error for key "${key}"`, err);
-  }
-}
-
 // ---- Type Guards ----
 
 export function isString(v: unknown): v is string {
   return typeof v === 'string';
-}
-
-export function isNumber(v: unknown): v is number {
-  return typeof v === 'number' && !Number.isNaN(v);
 }
 
 export function isBoolean(v: unknown): v is boolean {
@@ -68,8 +55,4 @@ export function isArray(v: unknown): v is unknown[] {
 
 export function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
-}
-
-export function isNullOrObject(v: unknown): v is Record<string, unknown> | null {
-  return v === null || isObject(v);
 }

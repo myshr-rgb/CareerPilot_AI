@@ -1,10 +1,10 @@
 // ============================================================
 // CareerPilot AI — Skill Engine (pure functions)
 // ============================================================
-import type { SkillId, SelfLevel, AssessmentAttempt, SkillGap, Severity, Career, LevelLabel } from '../types';
+import type { SkillId, SelfLevel, AssessmentAttempt, SkillGap, Severity, Career } from '../types';
 import { QUESTIONS } from '../data/questions';
 import { GAP_THRESHOLDS, SELF_LEVEL_SCORE } from '../data/constants';
-import { clamp, safeDivide, scoreToLabel } from './format';
+import { clamp, safeDivide } from './format';
 
 /** Self-rating score mapping */
 export function selfLevelToScore(level: SelfLevel | undefined): number {
@@ -106,9 +106,4 @@ export function countMastered(career: Career, skillLevels: Record<SkillId, numbe
     rs => (skillLevels[rs.skillId] ?? 0) >= rs.target
   ).length;
   return { mastered, total };
-}
-
-/** LevelLabel from a score */
-export function levelLabel(score: number): LevelLabel {
-  return scoreToLabel(score);
 }

@@ -169,5 +169,3 @@ export const CAREERS: Career[] = [
     tools: ['Figma', 'Adobe XD', 'Sketch', 'Framer', 'Maze', 'Protopie'],
   },
 ];
-
-export const CAREER_MAP = Object.fromEntries(CAREERS.map(c => [c.id, c])) as Record<string, Career>;
