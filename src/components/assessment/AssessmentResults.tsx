@@ -82,7 +82,7 @@ export function AssessmentResults({ attempt, questions, onRetake }: AssessmentRe
           </div>
 
           <div className="flex items-center gap-3 shrink-0 flex-wrap">
-            <Link to="/skill-gap">
+            <Link to={`/skill-gap?career=${attempt.careerId}`}>
               <Button variant="primary" icon={<ArrowRight size={16} />}>
                 View Skill Gap Analysis
               </Button>

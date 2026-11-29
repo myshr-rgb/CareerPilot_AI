@@ -14,6 +14,7 @@ interface CareerCardProps {
   matchPct: number;
   isActiveGoal: boolean;
   skillLevels: Record<SkillId, number>;
+  onViewRoadmap: (career: Career) => void;
   onSetGoal: (career: Career) => void;
 }
 
@@ -22,6 +23,7 @@ export function CareerCard({
   matchPct,
   isActiveGoal,
   skillLevels,
+  onViewRoadmap,
   onSetGoal,
 }: CareerCardProps) {
   return (
@@ -102,6 +104,7 @@ export function CareerCard({
           size="sm"
           className="flex-1"
           icon={isActiveGoal ? <CheckCircle2 size={14} className="text-positive" /> : undefined}
+          disabled={isActiveGoal}
           onClick={() => onSetGoal(career)}
         >
           {isActiveGoal ? 'Active Target' : 'Set as Goal'}
@@ -113,11 +116,9 @@ export function CareerCard({
           </Button>
         </Link>
 
-        <Link to="/roadmap" title="View Learning Roadmap">
-          <Button variant="ghost" size="sm" icon={<Route size={14} />}>
-            Plan
-          </Button>
-        </Link>
+        <Button variant="ghost" size="sm" icon={<Route size={14} />} onClick={() => onViewRoadmap(career)}>
+          Plan
+        </Button>
       </div>
     </Card>
   );

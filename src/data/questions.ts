@@ -398,9 +398,9 @@ export function getQuestionsForCareer(careerId: string): Question[] {
     'ai-ml-engineer': ['python', 'ml', 'deep-learning', 'math-stats'],
     'data-scientist': ['python', 'ml', 'math-stats', 'sql'],
     'data-analyst': ['sql', 'math-stats', 'data-viz', 'python'],
-    'full-stack-developer': ['javascript', 'react', 'html-css', 'backend-apis'],
+    'full-stack-developer': ['javascript', 'react', 'html-css', 'backend-apis', 'sql', 'git', 'dsa'],
     'cloud-engineer': ['cloud', 'linux-networking', 'devops', 'python'],
-    'devops-engineer': ['devops', 'linux-networking', 'cloud', 'git'],
+    'devops-engineer': ['devops', 'linux-networking', 'cloud', 'git', 'python'],
     'cybersecurity-analyst': ['security', 'linux-networking', 'python', 'sql'],
     'ux-designer': ['ui-ux', 'html-css', 'javascript', 'data-viz'],
   };

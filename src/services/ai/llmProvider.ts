@@ -4,6 +4,21 @@
 import type { AIProvider, MentorRequest, GapPlanRequest, ImprovementPlan } from './types';
 import { SYSTEM_MENTOR_PROMPT, buildMentorPrompt, buildPlanPrompt } from './prompts';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isImprovementPlan(value: unknown): value is ImprovementPlan {
+  return isRecord(value) && typeof value.summary === 'string'
+    && typeof value.weeklyRhythm === 'string' && typeof value.motivation === 'string'
+    && Array.isArray(value.priorities) && value.priorities.every((item: unknown) =>
+      isRecord(item) && typeof item.skill === 'string' && typeof item.severity === 'string'
+      && ['critical', 'moderate', 'low', 'strength'].includes(item.severity)
+      && Array.isArray(item.actions) && item.actions.every((action: unknown) => typeof action === 'string')
+      && typeof item.weeklyHours === 'number' && Number.isFinite(item.weeklyHours) && item.weeklyHours >= 0
+    );
+}
+
 interface LLMConfig {
   provider: 'gemini' | 'openai';
   apiKey: string;
@@ -42,12 +57,12 @@ export class LLMProvider implements AIProvider {
 
     // Clean backticks if any
     const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-    const parsed = JSON.parse(cleaned);
+    const parsed: unknown = JSON.parse(cleaned);
 
-    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.priorities)) {
+    if (!isImprovementPlan(parsed)) {
       throw new Error('Malformed improvement plan schema');
     }
-    return parsed as ImprovementPlan;
+    return parsed;
   }
 
   private async callGemini(prompt: string, jsonMode = false): Promise<string> {

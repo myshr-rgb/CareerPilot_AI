@@ -11,6 +11,7 @@ import type {
 import { readKey, writeKey, isObject, isArray, isBoolean, isString } from '../utils/storage';
 import { STORAGE_KEYS, MAX_CHAT_MESSAGES, MAX_ATTEMPTS, MAX_ACTIVITY_DAYS } from '../data/constants';
 import { seedIfNeeded, resetToSeed as resetSeed, clearAll as clearStorage } from '../data/seed';
+import { QUESTION_MAP } from '../data/questions';
 import { CAREERS } from '../data/careers';
 import { generateRoadmap } from '../utils/roadmapEngine';
 import { computeSkillLevels, computeGaps } from '../utils/skillEngine';
@@ -292,7 +293,14 @@ function isRoadmapOrNull(v: unknown): v is import('../types').Roadmap | null {
 }
 
 function isDraftOrNull(v: unknown): v is AssessmentDraft | null {
-  return v === null || isObject(v);
+  if (v === null) return true;
+  if (!isObject(v) || !Array.isArray(v.questionIds)) return false;
+  return CAREERS.some(c => c.id === v.careerId)
+    && v.questionIds.length > 0
+    && v.questionIds.every(id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(QUESTION_MAP, id))
+    && typeof v.index === 'number' && Number.isInteger(v.index) && v.index >= 0 && v.index < v.questionIds.length
+    && isObject(v.answers) && Array.isArray(v.flagged) && v.flagged.every(isString)
+    && (v.deadline === null || (typeof v.deadline === 'number' && Number.isFinite(v.deadline)));
 }
 
 // ---- Provider ----

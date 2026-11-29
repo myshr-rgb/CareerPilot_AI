@@ -1,11 +1,11 @@
 // ============================================================
 // CareerPilot AI — SkillGapPage (Phase 2 Wired)
 // ============================================================
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import { GapRadar, GapList, ImprovementPlanCard } from '../components/skillgap';
-import { CAREERS, CAREER_MAP } from '../data/careers';
+import { CAREERS } from '../data/careers';
 import { useApp } from '../hooks/useApp';
 import { computeGaps } from '../utils/skillEngine';
 import type { CareerId } from '../types';
@@ -16,15 +16,7 @@ export function SkillGapPage() {
 
   // Validate query param career id against known careers; fallback to goal career
   const queryCareerParam = searchParams.get('career');
-  const initialCareerId: CareerId = (queryCareerParam && CAREER_MAP[queryCareerParam])
-    ? (queryCareerParam as CareerId)
-    : (goalCareer?.id || 'ai-ml-engineer');
-
-  const [selectedCareerId, setSelectedCareerId] = useState<CareerId>(initialCareerId);
-
-  const selectedCareer = useMemo(() => {
-    return CAREER_MAP[selectedCareerId] || CAREERS[0];
-  }, [selectedCareerId]);
+  const selectedCareer = CAREERS.find(career => career.id === queryCareerParam) ?? goalCareer ?? CAREERS[0];
 
   // Compute gaps for selected career
   const gaps = useMemo(() => {
@@ -34,7 +26,6 @@ export function SkillGapPage() {
   const hasAssessment = state.attempts.length > 0;
 
   const handleSelectCareer = (careerId: CareerId) => {
-    setSelectedCareerId(careerId);
     setSearchParams({ career: careerId });
   };
 
@@ -47,7 +38,7 @@ export function SkillGapPage() {
           <div className="flex items-center gap-2">
             <span className="text-xs text-text-faint font-semibold uppercase">Examining Role:</span>
             <select
-              value={selectedCareerId}
+              value={selectedCareer.id}
               onChange={e => handleSelectCareer(e.target.value as CareerId)}
               className="h-9 px-3 rounded-lg bg-surface-2 border border-border/12 text-xs font-semibold text-text focus:outline-none focus:border-positive"
               aria-label="Select career to analyze"
@@ -74,6 +65,7 @@ export function SkillGapPage() {
 
       {/* AI Improvement Plan Section */}
       <ImprovementPlanCard
+        key={selectedCareer.id}
         careerTitle={selectedCareer.title}
         gaps={gaps}
         hoursPerDay={state.profile.hoursPerDay || 2}

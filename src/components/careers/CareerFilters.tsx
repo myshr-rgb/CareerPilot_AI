@@ -57,7 +57,7 @@ export function CareerFilters({
             type="text"
             value={search}
             onChange={e => onSearchChange(e.target.value)}
-            placeholder="Search careers by title or skills (e.g. data, python)..."
+            placeholder="Search careers by title (e.g. data)..."
             className="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-inset border border-border/12 text-sm text-text placeholder:text-text-faint focus:outline-none focus:border-positive focus:ring-1 focus:ring-positive"
           />
         </div>

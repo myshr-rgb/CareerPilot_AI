@@ -1,7 +1,7 @@
 // ============================================================
 // CareerPilot AI — AssessmentPage (Phase 2 Wired)
 // ============================================================
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { PageHeader } from '../components/layout/PageHeader';
 import {
   AssessmentIntro,
@@ -42,8 +42,7 @@ export function AssessmentPage() {
   // Dialog state
   const [submitDialogOpen, setSubmitDialogOpen] = useState(false);
 
-  // Timer interval ref
-  const timerRef = useRef<number | null>(null);
+  const [deadline, setDeadline] = useState<number | null>(null);
 
   // Check if draft exists on mount
   useEffect(() => {
@@ -64,31 +63,19 @@ export function AssessmentPage() {
         answers,
         flagged,
         index: currentIndex,
-        deadline: secondsRemaining !== null ? Date.now() + secondsRemaining * 1000 : null,
+        deadline,
       };
       saveDraft(draft);
     }
-  }, [mode, activeQuestions, answers, flagged, currentIndex, secondsRemaining, selectedCareerId, saveDraft]);
+  }, [mode, activeQuestions, answers, flagged, currentIndex, deadline, selectedCareerId, saveDraft]);
 
-  // Countdown timer effect
   useEffect(() => {
-    if (mode === 'quiz' && secondsRemaining !== null && secondsRemaining > 0) {
-      timerRef.current = window.setInterval(() => {
-        setSecondsRemaining(prev => {
-          if (prev === null || prev <= 1) {
-            if (timerRef.current) clearInterval(timerRef.current);
-            handleSubmitQuiz(true); // Auto-submit when time expires
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-
-      return () => {
-        if (timerRef.current) clearInterval(timerRef.current);
-      };
-    }
-  }, [mode, secondsRemaining]);
+    if (mode !== 'quiz' || deadline === null) return;
+    const timer = window.setInterval(() => {
+      setSecondsRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [mode, deadline]);
 
   const handleStartQuiz = () => {
     const qList = getQuestionsForCareer(selectedCareerId);
@@ -99,7 +86,9 @@ export function AssessmentPage() {
     setAnswers(initialAnswers);
     setFlagged([]);
     setSecondsRemaining(ASSESSMENT_TIMEOUT_SEC);
-    setStartTime(Date.now());
+    const started = Date.now();
+    setStartTime(started);
+    setDeadline(started + ASSESSMENT_TIMEOUT_SEC * 1000);
     setMode('quiz');
   };
 
@@ -112,11 +101,10 @@ export function AssessmentPage() {
     setFlagged(state.draft.flagged || []);
     setSelectedCareerId(state.draft.careerId);
 
-    const remaining = state.draft.deadline
-      ? Math.max(10, Math.round((state.draft.deadline - Date.now()) / 1000))
-      : ASSESSMENT_TIMEOUT_SEC;
-    setSecondsRemaining(remaining);
-    setStartTime(Date.now());
+    const end = state.draft.deadline;
+    setDeadline(end);
+    setSecondsRemaining(end === null ? null : Math.max(0, Math.ceil((end - Date.now()) / 1000)));
+    setStartTime(end === null ? Date.now() : end - ASSESSMENT_TIMEOUT_SEC * 1000);
     setMode('quiz');
     showToast('Resumed unfinished assessment draft.', 'info');
   };
@@ -139,13 +127,13 @@ export function AssessmentPage() {
     return activeQuestions.filter(q => answers[q.id] === null || answers[q.id] === undefined).length;
   }, [activeQuestions, answers]);
 
-  const handleSubmitQuiz = (force = false) => {
+  const handleSubmitQuiz = useCallback((force = false) => {
     if (!force && unansweredCount > 0) {
       setSubmitDialogOpen(true);
       return;
     }
 
-    const durationSec = Math.round((Date.now() - startTime) / 1000);
+    const durationSec = Math.max(0, Math.round((Math.min(Date.now(), deadline ?? Infinity) - startTime) / 1000));
     const attempt: AssessmentAttempt = {
       id: generateId('att'),
       careerId: selectedCareerId,
@@ -158,11 +146,15 @@ export function AssessmentPage() {
     };
 
     submitAssessment(attempt);
-    saveDraft(null); // Clear draft
+    setSubmitDialogOpen(false);
     setLastAttempt(attempt);
     setMode('results');
     showToast('Assessment submitted successfully! Diagnostics updated.', 'success');
-  };
+  }, [unansweredCount, startTime, deadline, selectedCareerId, activeQuestions, answers, flagged, submitAssessment, showToast]);
+
+  useEffect(() => {
+    if (mode === 'quiz' && secondsRemaining === 0) handleSubmitQuiz(true);
+  }, [mode, secondsRemaining, handleSubmitQuiz]);
 
   return (
     <div className="flex flex-col gap-8 pb-12">

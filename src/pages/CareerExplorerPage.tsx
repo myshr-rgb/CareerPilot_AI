@@ -2,6 +2,7 @@
 // CareerPilot AI — CareerExplorerPage (Phase 2 Wired)
 // ============================================================
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/layout/PageHeader';
 import {
   TopMatchHero,
@@ -23,6 +24,7 @@ import { Compass, RotateCcw } from 'lucide-react';
 
 export function CareerExplorerPage() {
   const { state, setGoal, skillLevels } = useApp();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const profile = state.profile;
   const currentGoalId = profile.goalCareerId;
@@ -36,6 +38,8 @@ export function CareerExplorerPage() {
   // Modal states
   const [quizOpen, setQuizOpen] = useState(false);
   const [pendingCareer, setPendingCareer] = useState<Career | null>(null);
+
+  const [openRoadmap, setOpenRoadmap] = useState(false);
 
   // Compute match % for each career
   const careersWithMatch = useMemo(() => {
@@ -79,12 +83,7 @@ export function CareerExplorerPage() {
 
     return careersWithMatch
       .filter(({ career }) => {
-        // Search matches title or category
-        if (searchLower) {
-          const matchTitle = career.title.toLowerCase().includes(searchLower);
-          const matchCategory = career.category.toLowerCase().includes(searchLower);
-          if (!matchTitle && !matchCategory) return false;
-        }
+        if (!career.title.toLowerCase().includes(searchLower)) return false;
         // Category filter
         if (selectedCategory !== 'All' && career.category !== selectedCategory) {
           return false;
@@ -114,6 +113,8 @@ export function CareerExplorerPage() {
     setGoal(pendingCareer.id, { regenerate: true });
     showToast(`Active goal updated to ${pendingCareer.title}! Learning roadmap regenerated.`, 'success');
     setPendingCareer(null);
+    if (openRoadmap) navigate('/roadmap');
+    setOpenRoadmap(false);
   };
 
   return (
@@ -126,7 +127,7 @@ export function CareerExplorerPage() {
       {/* Confirmation Dialog for Goal Switching */}
       <ConfirmDialog
         open={Boolean(pendingCareer)}
-        onClose={() => setPendingCareer(null)}
+        onClose={() => { setPendingCareer(null); setOpenRoadmap(false); }}
         onConfirm={handleConfirmSetGoal}
         title="Change Active Career Goal?"
         description={
@@ -148,7 +149,7 @@ export function CareerExplorerPage() {
       />
 
       {/* Top Match Hero */}
-      {topMatch && !search && selectedCategory === 'All' && (
+      {topMatch && !search && selectedCategory === 'All' && selectedDifficulty === 'All' && (
         <TopMatchHero
           career={topMatch.career}
           matchPct={topMatch.matchPct}
@@ -199,7 +200,14 @@ export function CareerExplorerPage() {
               matchPct={matchPct}
               isActiveGoal={career.id === currentGoalId}
               skillLevels={skillLevels}
-              onSetGoal={c => setPendingCareer(c)}
+              onSetGoal={setPendingCareer}
+              onViewRoadmap={c => {
+                if (c.id === currentGoalId) navigate('/roadmap');
+                else {
+                  setPendingCareer(c);
+                  setOpenRoadmap(true);
+                }
+              }}
             />
           ))}
         </div>

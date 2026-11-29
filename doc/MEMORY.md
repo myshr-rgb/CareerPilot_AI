@@ -76,5 +76,6 @@
 - Sidebar collapse deferred per Phase 1 cut line (using clean responsive mobile drawer + fixed desktop layout).
 
 ### 7. Change log
+- 2026-11-29 · Phase 2 verification passed in Chromium against the production bundle. Fixed Explorer search and goal navigation, short question pools, assessment expiry and draft validation, career-specific gap previews, and improvement-plan validation. Verified quiz refresh, single expiry submission, per-skill results, Dashboard readiness updates, and fallback plan generation. Build and standalone TypeScript checks passed.
 - 2026-11-29 13:00 · Phase 1 Complete: Scaffolded Vite+TS+Tailwind, design tokens, safe storage, seed builder, pure engines, AppContext, full UI kit, layout shell, 12 routed pages, 404 page, build passed with zero errors · src/*, package.json, tsconfig.json
 - 2026-11-29 13:30 · Phase 2 Complete: Built aiService boundary (LLM + fallback), wired Dashboard (derived KPIs, Recharts weekly activity chart, proficiency list), Career Explorer (search, filter, sort, match engine, quiz modal), Skill Assessment (quiz loop, keyboard support, question matrix, draft persistence, timer, Recharts results), and Skill Gap (radar chart, severity list, AI improvement plan) · src/components/{dashboard,careers,assessment,skillgap}/*, src/pages/*, src/services/ai/*
