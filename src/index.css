@@ -1,0 +1,110 @@
+/* ============================================================
+   CareerPilot AI — Global CSS
+   Leather & Parchment Editorial theme
+   ============================================================ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- CSS Variables (dark = default) ---- */
+:root,
+[data-theme="dark"] {
+  --color-bg:            26 17 21;
+  --color-surface:       35 25 29;
+  --color-surface-2:     39 29 33;
+  --color-surface-3:     50 39 43;
+  --color-surface-inset: 21 11 15;
+  --color-border:        237 227 200;
+  --color-text:          237 227 200;
+  --color-text-muted:    216 193 195;
+  --color-text-faint:    160 140 142;
+  --color-accent:        92 31 46;
+  --color-accent-hover:  111 38 56;
+  --color-accent-fg:     237 227 200;
+  --color-positive:      78 135 96;
+  --color-positive-soft: 45 74 62;
+  --color-positive-text: 163 212 179;
+  --color-critical:      224 109 117;
+  --color-warning:       217 164 65;
+}
+
+[data-theme="light"] {
+  --color-bg:            246 240 224;
+  --color-surface:       251 247 234;
+  --color-surface-2:     241 233 210;
+  --color-surface-3:     234 223 196;
+  --color-surface-inset: 239 230 204;
+  --color-border:        92 31 46;
+  --color-text:          42 24 32;
+  --color-text-muted:    107 90 85;
+  --color-text-faint:    143 124 118;
+  --color-accent:        92 31 46;
+  --color-accent-hover:  116 39 58;
+  --color-accent-fg:     246 240 224;
+  --color-positive:      45 74 62;
+  --color-positive-soft: 45 74 62;
+  --color-positive-text: 45 74 62;
+  --color-critical:      156 47 58;
+  --color-warning:       138 95 16;
+}
+
+/* ---- Base ---- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background-color: rgb(var(--color-bg));
+  color: rgb(var(--color-text));
+  min-height: 100vh;
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-surface-3));
+  border-radius: 999px;
+}
+
+/* ---- Focus ring ---- */
+:focus-visible {
+  outline: 2px solid rgb(var(--color-positive));
+  outline-offset: 2px;
+}
+
+/* ---- Utility: tabular nums ---- */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Border color opacity hack for Tailwind v3 ---- */
+.border-border\/12 {
+  border-color: rgb(var(--color-border) / 0.12);
+}
+.border-border\/16 {
+  border-color: rgb(var(--color-border) / 0.16);
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
